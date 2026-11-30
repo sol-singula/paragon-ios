@@ -141,7 +141,8 @@ struct InboxView: View {
                 }
                 .contextMenu { rowMenu(q) }
                 .listRowInsets(EdgeInsets(top: 9, leading: 16, bottom: 9, trailing: 16))
-                .listRowBackground(QueueRowBackground(atlas: q.isAtlas, gold: q.isGold, tone: GoldTone.of(q.goldForm)))
+                .listRowBackground(QueueRowBackground(atlas: q.isAtlas, gold: q.isGold, tone: GoldTone.of(q.goldForm),
+                                                       onCall: TeamStore.shared.onCallWith[q.personId] != nil))
                 .listRowSeparatorTint(Theme.border)
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
@@ -655,15 +656,20 @@ struct QueueRowBackground: View {
     let atlas: Bool
     var gold: Bool = false
     var tone: GoldTone? = nil
+    /// Someone is on the phone with them: the green edge is the only edge
+    /// (founder, 2026-11-30), the row keeps its own background.
+    var onCall: Bool = false
     var body: some View {
         if gold {
             // Gold (2026-11-10): a website form, ready to call. Orange while nobody has called (Try 1).
             let c = tone?.main ?? Theme.gold
             c.opacity(tone?.first == true ? 0.22 : 0.18)
-                .overlay(alignment: .leading) { Rectangle().fill(c).frame(width: 3) }
+                .overlay(alignment: .leading) { Rectangle().fill(onCall ? Theme.green : c).frame(width: 3) }
         } else if atlas {
             Theme.violet.opacity(0.07)
-                .overlay(alignment: .leading) { Rectangle().fill(Theme.violet.opacity(0.85)).frame(width: 2) }
+                .overlay(alignment: .leading) { Rectangle().fill(onCall ? Theme.green : Theme.violet.opacity(0.85)).frame(width: onCall ? 3 : 2) }
+        } else if onCall {
+            Color.clear.overlay(alignment: .leading) { Rectangle().fill(Theme.green).frame(width: 3) }
         } else {
             Color.clear
         }
