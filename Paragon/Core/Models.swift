@@ -145,6 +145,9 @@ struct QueueItem: Decodable, Hashable, Identifiable {
     var openThread: String? {
         threadId ?? threads?.first(where: { $0.status == "waiting" })?.id ?? firstThread?.id
     }
+    /// One of my own promises is due on this row (founder, 2026-11-30): it goes to the top of Next,
+    /// for me only. A follow-up is not a promise.
+    var hasMyDuePromise: Bool { rowItems.contains { $0.isPromise && $0.mine == true } }
     /// Overdue promises on this row that are mine (the tab's badge).
     var overdueMine: Int {
         rowItems.filter { $0.kind == "promise" && $0.mine == true && $0.isOverdue }.count

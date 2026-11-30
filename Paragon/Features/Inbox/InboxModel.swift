@@ -82,6 +82,30 @@ final class InboxModel {
         case .all, .personal: base = rows
         }
         if show != .waiting { return recent(base) }
+        return mineFirst(ordered(base)).filter { !isHandled($0) }
+    }
+
+    /// Being handled (founder, 2026-11-30): a teammate is typing in it, so it folds into one line at
+    /// the bottom of Next instead of in my way. Never one of my own due promises.
+    func isHandled(_ q: QueueItem) -> Bool {
+        guard show == .waiting, !q.hasMyDuePromise else { return false }
+        return Typing.shared.typists.contains { $0.personId == q.personId }
+    }
+    var handledRows: [QueueItem] {
+        guard show == .waiting else { return [] }
+        _ = localTick
+        let onCall = TeamStore.shared.onCallWith
+        let base = visible.filter { (($0.status == "waiting" && !LaterMarks.shared.hides($0) && !answered($0)) || $0.isAtlas) && onCall[$0.personId] == nil }
+        return ordered(base).filter { isHandled($0) }
+    }
+
+    /// My own due promises first, the rest in the server's order.
+    private func mineFirst(_ rows: [QueueItem]) -> [QueueItem] {
+        rows.filter(\.hasMyDuePromise) + rows.filter { !$0.hasMyDuePromise }
+    }
+
+    /// Next's order: the server's keys.
+    private func ordered(_ base: [QueueItem]) -> [QueueItem] {
         // The server's keys are the one order (owner, 2026-11-23, paragon.queue_core): emergencies, a new website
         // form, missed calls, texts, website Try 2-3, promises, Atlas hand-offs, follow-ups, website Try 4+.
         // Gold is lifted to the top only for a server that sends no keys.
@@ -96,8 +120,7 @@ final class InboxModel {
                 return a.offset < b.offset
             }.map(\.element)
         }
-        if show == .waiting { return gold + rest.filter { $0.status == "waiting" } + rest.filter { $0.status != "waiting" } }
-        return gold + rest
+        return gold + rest.filter { $0.status == "waiting" } + rest.filter { $0.status != "waiting" }
     }
 
     /// Who is waiting on a reply and how many of them are late ("4 waiting · 1 late").

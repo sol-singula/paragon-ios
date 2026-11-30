@@ -6,6 +6,7 @@ struct InboxView: View {
     @State private var promising: PromiseTarget?
     @State private var releasing: PersonTarget?
     @State private var renaming: RenameTarget?
+    @State private var handledOpen = false
     @Environment(CallManager.self) private var calls
     @Environment(Session.self) private var session
     @State private var composing: NewMessagePrefill?
@@ -147,10 +148,28 @@ struct InboxView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
             if model.loaded && model.shown.isEmpty {
-                EmptyNote(title: model.show == .waiting ? "Nothing urgent" : "Nothing here",
+                EmptyNote(title: model.show == .waiting ? "Nothing next" : "Nothing here",
                           detail: model.show == .all ? nil : "You're caught up.",
                           symbol: "checkmark.circle")
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            // Being handled (founder, 2026-11-30): a teammate is in it; one line, opened on a tap.
+            if !model.handledRows.isEmpty {
+                DisclosureGroup(isExpanded: $handledOpen) {
+                    ForEach(model.handledRows) { q in
+                        NavigationLink(value: Route.person(personId: q.personId, threadId: q.openThread)) {
+                            QueueRow(q: q, answered: model.answered(q), pinned: false).opacity(0.6)
+                        }
+                        .contextMenu { rowMenu(q) }
+                    }
+                } label: {
+                    HStack {
+                        Text("Being handled").font(.meta).foregroundStyle(Theme.muted)
+                        Spacer()
+                        Text("\(model.handledRows.count)").font(.meta).monospacedDigit().foregroundStyle(Theme.muted)
+                    }
+                }
+                .listRowBackground(Color.clear)
             }
         }
         }
@@ -423,7 +442,7 @@ struct InboxView: View {
     }
 
     private func filters(_ c: (waiting: Int, late: Int)) -> [(InboxModel.Show, String)] {
-        var out: [(InboxModel.Show, String)] = [(.waiting, c.waiting > 0 ? "Urgent \(c.waiting)" : "Urgent"), (.all, "Recent")]
+        var out: [(InboxModel.Show, String)] = [(.waiting, c.waiting > 0 ? "Next \(c.waiting)" : "Next"), (.all, "Recent")]
         if model.hasPersonal {
             let n = model.personalWaiting
             out.append((.personal, n > 0 ? "Personal \(n)" : "Personal"))
