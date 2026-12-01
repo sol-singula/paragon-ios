@@ -82,22 +82,11 @@ final class InboxModel {
         case .all, .personal: base = rows
         }
         if show != .waiting { return recent(base) }
-        return mineFirst(ordered(base)).filter { !isHandled($0) }
+        return mineFirst(ordered(base))
     }
 
-    /// Being handled (founder, 2026-11-30): a teammate is typing in it, so it folds into one line at
-    /// the bottom of Next instead of in my way. Never one of my own due promises.
-    func isHandled(_ q: QueueItem) -> Bool {
-        guard show == .waiting, !q.hasMyDuePromise else { return false }
-        return Typing.shared.typists.contains { $0.personId == q.personId }
-    }
-    var handledRows: [QueueItem] {
-        guard show == .waiting else { return [] }
-        _ = localTick
-        let onCall = TeamStore.shared.onCallWith
-        let base = visible.filter { (($0.status == "waiting" && !LaterMarks.shared.hides($0) && !answered($0)) || $0.isAtlas) && onCall[$0.personId] == nil }
-        return ordered(base).filter { isHandled($0) }
-    }
+    // No "Being handled" fold (owner, 2026-12-01: "just because we're viewing it doesnt mean we're handling
+    // it"): every row stays in Next; the row still shows who is typing.
 
     /// My own due promises first, the rest in the server's order.
     private func mineFirst(_ rows: [QueueItem]) -> [QueueItem] {

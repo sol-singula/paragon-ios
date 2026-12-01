@@ -6,7 +6,6 @@ struct InboxView: View {
     @State private var promising: PromiseTarget?
     @State private var releasing: PersonTarget?
     @State private var renaming: RenameTarget?
-    @State private var handledOpen = false
     @Environment(CallManager.self) private var calls
     @Environment(Session.self) private var session
     @State private var composing: NewMessagePrefill?
@@ -152,24 +151,6 @@ struct InboxView: View {
                           detail: model.show == .all ? nil : "You're caught up.",
                           symbol: "checkmark.circle")
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
-            }
-            // Being handled (founder, 2026-11-30): a teammate is in it; one line, opened on a tap.
-            if !model.handledRows.isEmpty {
-                DisclosureGroup(isExpanded: $handledOpen) {
-                    ForEach(model.handledRows) { q in
-                        NavigationLink(value: Route.person(personId: q.personId, threadId: q.openThread)) {
-                            QueueRow(q: q, answered: model.answered(q), pinned: false).opacity(0.6)
-                        }
-                        .contextMenu { rowMenu(q) }
-                    }
-                } label: {
-                    HStack {
-                        Text("Being handled").font(.meta).foregroundStyle(Theme.muted)
-                        Spacer()
-                        Text("\(model.handledRows.count)").font(.meta).monospacedDigit().foregroundStyle(Theme.muted)
-                    }
-                }
-                .listRowBackground(Color.clear)
             }
         }
         }
