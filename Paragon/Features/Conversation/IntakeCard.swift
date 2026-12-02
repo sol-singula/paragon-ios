@@ -422,7 +422,11 @@ struct IntakeCard: View {
     private var status: String? { ctx?.intake?.status }
     private var heldUntil: Date? { Stamp.date(ctx?.intake?.heldUntil) }
     private var held: Bool { (heldUntil ?? .distantPast) > Date() }
-    private var settled: Bool { ["done", "dismissed", "none", "failed"].contains(status ?? "") }
+    /// An old call nobody ever read (no intake, over a day old) will never get a card, so no polling
+    /// either (2026-12-02, database compute: every answered call in an open thread asked every 15 s).
+    private var settled: Bool {
+        ["done", "dismissed", "none", "failed"].contains(status ?? "") || (ctx != nil && status == nil && !recent)
+    }
     private var busy: Bool {
         status == "reading" || status == "running" || held || (status == nil && ctx?.call.ended == true && recent)
     }
@@ -543,12 +547,12 @@ struct IntakeCard: View {
     }
 
     /// Busy (reading, someone pressing, held for the rep who took it): every
-    /// 4 s. Ready: every 15 s, so a card done in Nexus or by a teammate closes
+    /// 5 s. Ready: every 60 s, so a card done in Nexus or by a teammate closes
     /// here too. Done, or this screen pressing: no more polling.
     private func poll() async {
         await load()
         while !Task.isCancelled && !settled && !mine {
-            try? await Task.sleep(for: .seconds(busy ? 4 : 15))
+            try? await Task.sleep(for: .seconds(busy ? 5 : 60))
             if Task.isCancelled { return }
             await load()
         }
