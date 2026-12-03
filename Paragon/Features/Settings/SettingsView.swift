@@ -70,6 +70,13 @@ struct SettingsView: View {
                                     .font(.meta).foregroundStyle(Theme.muted)
                             }
                         }
+                        NavigationLink { RingtonesView().hidesSystemTabBar() } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Ringtone").font(.ui).foregroundStyle(Theme.text)
+                                Text("The same on every computer and this iPhone.")
+                                    .font(.meta).foregroundStyle(Theme.muted)
+                            }
+                        }
                         NavigationLink { AudioTestView().hidesSystemTabBar() } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Microphone & speaker").font(.ui).foregroundStyle(Theme.text)
@@ -80,14 +87,23 @@ struct SettingsView: View {
                     }
                     .listRowBackground(Theme.card)
 
-                    if session.me?.missionEditor == true {
+                    if session.me?.missionEditor == true || session.me?.atlasControl == true {
                         Section(label: "Atlas") {
+                            NavigationLink { AtlasConversationsView().hidesSystemTabBar() } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Conversations").font(.ui).foregroundStyle(Theme.text)
+                                    Text("What Atlas is handling: turn off, on, or change the mission, many at once.")
+                                        .font(.meta).foregroundStyle(Theme.muted)
+                                }
+                            }
+                            if session.me?.missionEditor == true {
                             NavigationLink { MissionsView().hidesSystemTabBar() } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Missions").font(.ui).foregroundStyle(Theme.text)
                                     Text("What Atlas follows when it texts a prospect.")
                                         .font(.meta).foregroundStyle(Theme.muted)
                                 }
+                            }
                             }
                         }
                         .listRowBackground(Theme.card)

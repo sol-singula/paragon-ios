@@ -28,20 +28,12 @@ struct TimelineList: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        LazyVStack(spacing: 6) {
-                            ForEach(Array(events.enumerated()), id: \.element.id) { i, e in
-                                if showDay(i) { DayDivider(at: e.at) }
-                                if e.isCall { CallRow(e: e) }
-                                else if let r = Reactions.parse(e.body) { ReactionLine(e: e, reaction: r) }
-                                else {
-                                    TextBubble(e: e, showFace: showFace(i) && !(i == events.count - 1 && !pending.isEmpty),
-                                               open: { viewing = ViewedImage(url: $0) }, react: react)
-                                }
-                            }
-                            if !pending.isEmpty && !lastIsToday { DayDivider(at: ISO8601DateFormatter().string(from: Date())) }
-                            ForEach(Array(pending.enumerated()), id: \.element.id) { i, p in
-                                PendingBubble(item: p, showFace: i == pending.count - 1)
-                            }
+                        // Rows measured up front (a plain VStack) for any normal conversation: a lazy list starts on
+                        // estimated heights and then shrinks under the reader, which left the view below the texts
+                        // ("makes me scroll up to see messages", owner 2026-11-24 and 2026-12-03). Only a very long
+                        // history keeps the lazy list.
+                        Group {
+                            if events.count <= 300 { VStack(spacing: 6) { rows } } else { LazyVStack(spacing: 6) { rows } }
                         }
                         .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 12)
                         // The bottom mark sits under the padding, so "at the
@@ -69,9 +61,11 @@ struct TimelineList: View {
                 // The content grew (a photo loaded, history arrived, a row found its real height): whoever was at
                 // the bottom, or just opened the conversation, stays there.
                 .onPreferenceChange(TimelineContentHeight.self) { h in
-                    let grew = h > contentHeight + 0.5
+                    // Grew or shrank: either way whoever was at the bottom (or just opened it) is put back on the
+                    // last message. Shrinking used to leave the view past the end, on empty space.
+                    let changed = abs(h - contentHeight) > 0.5
                     contentHeight = h
-                    if grew && (pinned || Date() < stickUntil) { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
+                    if changed && (pinned || Date() < stickUntil) { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
                 }
                 // A finger on the list ends the after-open stick, so reading back is never yanked down.
                 .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in
@@ -100,6 +94,22 @@ struct TimelineList: View {
             }
         }
         .fullScreenCover(item: $viewing) { v in ImageViewer(url: v.url) }
+    }
+
+    @ViewBuilder private var rows: some View {
+        ForEach(Array(events.enumerated()), id: \.element.id) { i, e in
+            if showDay(i) { DayDivider(at: e.at) }
+            if e.isCall { CallRow(e: e) }
+            else if let r = Reactions.parse(e.body) { ReactionLine(e: e, reaction: r) }
+            else {
+                TextBubble(e: e, showFace: showFace(i) && !(i == events.count - 1 && !pending.isEmpty),
+                           open: { viewing = ViewedImage(url: $0) }, react: react)
+            }
+        }
+        if !pending.isEmpty && !lastIsToday { DayDivider(at: ISO8601DateFormatter().string(from: Date())) }
+        ForEach(Array(pending.enumerated()), id: \.element.id) { i, p in
+            PendingBubble(item: p, showFace: i == pending.count - 1)
+        }
     }
 
     /// To the bottom now and again as the lazy rows settle (estimated

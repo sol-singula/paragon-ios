@@ -151,6 +151,14 @@ final class CallManager: NSObject {
 
     // MARK: Start-up
 
+    /// The account's ringtone changed (here or on the desktop): CallKit rings it from the next call.
+    func applyRingtone() {
+        guard let p = provider else { return }
+        let c = p.configuration
+        c.ringtoneSound = Ringtones.file
+        p.configuration = c
+    }
+
     /// From application(_:didFinishLaunchingWithOptions:). PushKit must be
     /// listening before launch ends, or a call that woke the app is lost.
     func start() {
@@ -168,10 +176,11 @@ final class CallManager: NSObject {
         // (founder, 2026-11-11: "We want them to pop up but not show in our
         // iPhone call history"). Paragon keeps its own call history.
         config.includesCallsInRecents = false
-        config.ringtoneSound = "ringtone-low-classic.caf"
+        config.ringtoneSound = Ringtones.file
         let p = CXProvider(configuration: config)
         p.setDelegate(self, queue: nil)
         provider = p
+        Task { @MainActor in await Ringtones.sync() }
 
         let r = PKPushRegistry(queue: .main)
         r.delegate = self

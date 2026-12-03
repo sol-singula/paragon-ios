@@ -40,6 +40,8 @@ struct ParagonApp: App {
                 Task { await Session.shared.wake() }
                 PushManager.shared.refreshBadge()
                 Presence.shared.retrack()
+                // The ringtone may have been changed on the desktop.
+                Task { await Ringtones.sync() }
                 Task { await TeamModel.shared.load() }
                 // Who's on the phone, now (Build 25).
                 Task { await TeamStore.shared.load() }
