@@ -28,6 +28,7 @@
 		38960698D10FE24E4C72E707 /* NewMessageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C0B5F5F4D14525DD263769 /* NewMessageSheet.swift */; };
 		3F1D6FAA345E9379CBD29600 /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E985959092523BAB6488B5B0 /* TeamView.swift */; };
 		415270CA5404919C30AA18AC /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B2DB116E2966F1FC349DC9E /* CallKit.framework */; };
+		47A1CD209650C3E166BBE9CC /* AtlasEventCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB502C63E17FFF0977FB0C2 /* AtlasEventCard.swift */; };
 		49E7FB4EE1F994DC6B7C0819 /* Promises.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05E0D1B1ACEBA2F08E7F8FD5 /* Promises.swift */; };
 		50A6F05F8664F68CA8360510 /* CallManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 490F70D3F940347485A6CE92 /* CallManager.swift */; };
 		53F6433CA85E34228F35A1CF /* PushManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6864F9B471EC96A354A53915 /* PushManager.swift */; };
@@ -84,6 +85,7 @@
 		1739E30D8C200ECEC6A334BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1948F57C2B6673ACAA4E203E /* Paragon.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Paragon.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C59A3A5DF250F5979DB5D4E /* Gold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gold.swift; sourceTree = "<group>"; };
+		1FB502C63E17FFF0977FB0C2 /* AtlasEventCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasEventCard.swift; sourceTree = "<group>"; };
 		20144B329707F8307DAAA282 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		24B083394A6A4A5A74F03710 /* Presence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presence.swift; sourceTree = "<group>"; };
 		2AD98B4B8451F4AB768A5FD5 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
@@ -358,6 +360,7 @@
 		FB9C4BAC4DFE869910C9CAAC /* Team */ = {
 			isa = PBXGroup;
 			children = (
+				1FB502C63E17FFF0977FB0C2 /* AtlasEventCard.swift */,
 				6913D9061400939EFA63263F /* ChannelView.swift */,
 				E17DE6809FADC88837910EC0 /* TeamBell.swift */,
 				4F49338858521F025132FABB /* TeamComposer.swift */,
@@ -458,6 +461,7 @@
 				CA4417210661B52D92B1A27F /* API.swift in Sources */,
 				9A0F82C7EFCCDFF6D8298832 /* AppConfig.swift in Sources */,
 				644C958A201ADB306EABC78E /* AppDelegate.swift in Sources */,
+				47A1CD209650C3E166BBE9CC /* AtlasEventCard.swift in Sources */,
 				03E0FC1BEC8AC018A74484CB /* AtlasMissionBar.swift in Sources */,
 				3618D995357F6DE57E8168A1 /* AtlasRing.swift in Sources */,
 				C3C595AE1EB03F59EF1C8B25 /* AudioTestView.swift in Sources */,
@@ -528,7 +532,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 39;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
@@ -610,7 +614,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 38;
+				CURRENT_PROJECT_VERSION = 39;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
