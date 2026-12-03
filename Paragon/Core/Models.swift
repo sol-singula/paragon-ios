@@ -662,9 +662,45 @@ struct TeamMessage: Decodable, Hashable, Identifiable {
     let deleted: Bool?
     let replyTo: ReplyTo?
     let reactions: [Reaction]?
+    /// A card Atlas posted (Signed & filed, the 6 pm leaderboard); body is its plain line.
+    let event: TeamEvent?
 
     var isDeleted: Bool { deleted == true }
     var photos: [TeamAttachment] { attachments ?? [] }
+}
+
+/// Atlas's posts in team chat (owner, 2026-12-03, design 3).
+struct TeamEvent: Decodable, Hashable {
+    struct Row: Decodable, Hashable {
+        let name: String
+        let sold: Double
+        let signed: Int
+        let appts: Int
+        let calls: Int
+        let talkMin: Int
+        let texts: Int
+    }
+    struct Board: Decodable, Hashable {
+        let label: String
+        let sold: Double
+        let signed: Int
+        let appts: Int
+        let calls: Int
+        let texts: Int
+        let leadsCall: Int
+        let leadsWeb: Int
+        let rows: [Row]
+    }
+    struct Boards: Decodable, Hashable { let day: Board; let week: Board }
+    let type: String
+    let customer: String?
+    let place: String?
+    let amount: Double?
+    let company: String?
+    let by: String?
+    let leadId: String?
+    let pdf: String?
+    let board: Boards?
 }
 
 struct TeamPage: Decodable {

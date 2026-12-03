@@ -78,7 +78,9 @@ struct TeamMessageRow: View {
                     .padding(.leading, 8)
                     .overlay(alignment: .leading) { Rectangle().fill(Theme.border).frame(width: 2) }
                 }
-                if !m.body.isEmpty {
+                if let e = m.event, AtlasEventCard.draws(e) {
+                    AtlasEventCard(e: e)
+                } else if !m.body.isEmpty {
                     (Text(TeamRichText.render(m.body, meId: meId))
                      + Text(m.editedAt != nil ? "  (edited)" : "").font(.system(size: 11)).foregroundColor(Theme.muted))
                         .font(.ui).foregroundStyle(Theme.text)
