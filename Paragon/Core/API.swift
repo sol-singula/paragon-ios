@@ -187,6 +187,16 @@ enum API {
     }
 
     /// Who has this number: a person and their customer conversations, or nil.
+    /// Search's Team results: number, role and the conversation to open (owner, 2026-12-03).
+    static func teamPeople(_ userIds: [String]) async throws -> [TeamLogin] {
+        try await rpc("paragon_team_people", ["p_user_ids": userIds], as: [TeamLogin]?.self) ?? []
+    }
+
+    /// A teammate with no number: save the one typed (never over one they have).
+    static func teamSetPhone(_ userId: String, phone: String) async throws -> TeamLogin? {
+        try await rpc("paragon_team_set_phone", ["p_user": userId, "p_phone": phone], as: TeamLogin?.self)
+    }
+
     static func phoneLookup(_ phone: String) async throws -> PhoneLookup? {
         try await rpc("paragon_phone_lookup", ["p_phone": phone], as: PhoneLookup?.self)
     }

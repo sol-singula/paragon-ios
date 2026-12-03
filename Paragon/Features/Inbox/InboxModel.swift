@@ -307,7 +307,9 @@ final class InboxModel {
         async let site = Self.siteHits(digits ?? q)
         async let mine = Self.queueHits(q)
         async let who = Self.lookup(digits)
-        let (rows, people, found) = await (site, mine, who)
+        let (siteRows, people, found) = await (site, mine, who)
+        guard !Task.isCancelled, q == query else { return }
+        let rows = await Self.withTeam(siteRows)
         guard !Task.isCancelled, q == query else { return }
         let leadNames = Set(rows.filter { $0.type == "lead" }.map { $0.name.lowercased() })
         var out: [SearchHit] = rows + Array(people.filter { !leadNames.contains($0.name.lowercased()) }.prefix(8))
@@ -371,6 +373,22 @@ final class InboxModel {
             SearchHit(id: r.id, type: r.resultType, name: r.primaryName ?? "Unnamed",
                       secondary: [r.secondaryInfo, r.extraInfo].compactMap { $0?.isEmpty == false ? $0 : nil }.first,
                       status: r.statusName, statusColor: r.statusColor, brand: nil, score: r.relevanceScore)
+        }
+    }
+
+    /// A teammate opens their conversation like a client (owner, 2026-12-03): their role and number on the second
+    /// line. The database ties a login to the conversation with the same number.
+    private static func withTeam(_ rows: [SearchHit]) async -> [SearchHit] {
+        let ids = rows.filter { $0.type == "user" }.map(\.id)
+        guard !ids.isEmpty, let team = try? await API.teamPeople(ids) else { return rows }
+        return rows.map { r in
+            guard r.type == "user", let p = team.first(where: { $0.userId == r.id }) else { return r }
+            let digits = p.phone.map { String($0.filter(\.isNumber).suffix(10)) }
+            let sub = ["Team", p.role, digits.map { LinePick.format($0) } ?? "no number yet"].compactMap { $0 }.joined(separator: " · ")
+            var h = SearchHit(id: r.id, type: r.type, name: r.name, secondary: sub, status: nil, statusColor: nil, brand: nil, score: r.score)
+            h.personId = p.personId
+            h.phone = digits
+            return h
         }
     }
 
@@ -500,9 +518,13 @@ struct SearchHit: Hashable, Identifiable {
     /// global_search's relevance: 100 is a client whose number is exactly the search.
     var score: Double? = nil
 
+    /// A teammate: their conversation and number (paragon_team_people).
+    var personId: String? = nil
+    var phone: String? = nil
+
     var key: String { "\(type)-\(id)" }
-    /// Something we can text or call: a client, a conversation, or a typed number.
-    var isPerson: Bool { type == "lead" || type == "conversation" || type == "number" }
+    /// Something we can text or call: a client, a conversation, a typed number, or a teammate we have a number for.
+    var isPerson: Bool { type == "lead" || type == "conversation" || type == "number" || (type == "user" && (personId != nil || phone != nil)) }
 
     /// The desktop's groups, in its order.
     struct Group: Hashable { let type: String; let label: String; let symbol: String }

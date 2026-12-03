@@ -10,6 +10,9 @@ struct InboxView: View {
     @Environment(Session.self) private var session
     @State private var composing: NewMessagePrefill?
     @State private var notice: String?
+    /// A teammate with no number (owner, 2026-12-03): asked once, saved on their login.
+    @State private var askNumberFor: SearchHit?
+    @State private var askNumberText = ""
     @State private var busyHit: String?
     @State private var pickingLine: LinePickTarget?
     @State private var personalInfo: PersonTarget?
@@ -101,6 +104,20 @@ struct InboxView: View {
                     Task { await model.load() }
                 }
             }
+            .alert(askNumberFor.map { "\($0.name)'s number" } ?? "", isPresented: Binding(get: { askNumberFor != nil }, set: { if !$0 { askNumberFor = nil } })) {
+                TextField("(801) 555-0123", text: $askNumberText).keyboardType(.phonePad)
+                Button("Save and open") {
+                    guard let h = askNumberFor else { return }
+                    let digits = String(askNumberText.filter(\.isNumber).suffix(10))
+                    askNumberFor = nil
+                    Task {
+                        guard digits.count == 10 else { notice = "Enter a 10-digit number."; return }
+                        do { _ = try await API.teamSetPhone(h.id, phone: digits); await actOnNumber(digits, .text) }
+                        catch { notice = error.localizedDescription }
+                    }
+                }
+                Button("Cancel", role: .cancel) { askNumberFor = nil }
+            } message: { Text("There is no number on their login yet. Add it once and they open like a client from now on.") }
             .alert("Can't do that", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(notice ?? "") }
@@ -299,6 +316,7 @@ struct InboxView: View {
     /// lead is whoever has their number (paragon_lead_conversation).
     private func personFor(_ h: SearchHit) async throws -> String? {
         if h.type == "conversation" { return h.id }
+        if h.type == "user" { return h.personId }
         // A "none yet" is asked again: they may have been texted since.
         if let known = model.knownConversation(h.id), !known.isEmpty { return known }
         return try await API.leadConversation(h.id)
@@ -308,6 +326,10 @@ struct InboxView: View {
     /// opens New message with their name and phone filled in.
     private func openHit(_ h: SearchHit, then: NewMessagePrefill.Then = .text) async {
         if h.type == "number" { await actOnNumber(h.id, .text); return }
+        if h.type == "user", h.personId == nil {
+            if let p = h.phone { await actOnNumber(p, then) } else { askNumberText = ""; askNumberFor = h }
+            return
+        }
         guard h.isPerson else {
             notice = "\(h.name) has no conversation in Paragon. Only clients and people who have texted or called open here."
             return
@@ -331,6 +353,7 @@ struct InboxView: View {
     /// button in the conversation does. A thread the wall locks is refused.
     private func callHit(_ h: SearchHit) async {
         if h.type == "number" { await actOnNumber(h.id, .call); return }
+        if h.type == "user", h.personId == nil, let p = h.phone { await actOnNumber(p, .call); return }
         guard calls.active == nil else { notice = "You are already on a call."; return }
         busyHit = h.key
         defer { busyHit = nil }

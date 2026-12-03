@@ -669,6 +669,15 @@ struct TeamMessage: Decodable, Hashable, Identifiable {
     var photos: [TeamAttachment] { attachments ?? [] }
 }
 
+/// A teammate's login in search, tied to their conversation by number (owner, 2026-12-03).
+struct TeamLogin: Decodable, Hashable {
+    let userId: String
+    let name: String?
+    let role: String?
+    let phone: String?
+    let personId: String?
+}
+
 /// Atlas's posts in team chat (owner, 2026-12-03, design 3).
 struct TeamEvent: Decodable, Hashable {
     struct Row: Decodable, Hashable {
