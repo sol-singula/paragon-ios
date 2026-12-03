@@ -166,7 +166,7 @@ struct TeamMessageRow: View {
                 try await API.teamDelete(message: m.id)
                 onUpdate(TeamMessage(id: m.id, channelId: m.channelId, author: m.author, body: "", mentions: m.mentions,
                                      mentionAll: m.mentionAll, mentionAtlas: m.mentionAtlas, attachments: [], createdAt: m.createdAt,
-                                     editedAt: m.editedAt, deleted: true, replyTo: nil, reactions: []))
+                                     editedAt: m.editedAt, deleted: true, replyTo: nil, reactions: [], event: nil))
             } catch { onError("Not deleted: \(error.localizedDescription)") }
         }
     }
