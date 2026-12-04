@@ -1,4 +1,5 @@
 import SwiftUI
+import AVKit
 
 /// A conversation's events, oldest at the top, as the desktop draws them:
 /// their texts on the left on the surface colour, ours on the right in teal,
@@ -199,10 +200,7 @@ struct TextBubble: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Photo. Tap to view.")
                             } else {
-                                Link(destination: u) {
-                                    Label(m.name ?? "Attachment", systemImage: "paperclip")
-                                        .font(.meta).foregroundStyle(Theme.cyan).lineLimit(1)
-                                }
+                                MediaAttachment(item: m, url: u)
                             }
                         }
                     }
@@ -586,5 +584,120 @@ struct ReactionLine: View {
         .frame(maxWidth: .infinity, alignment: ours ? .trailing : .leading)
         .padding(.horizontal, 4).padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+    }
+}
+
+
+/// A video, voice note or file on a text (owner, 2026-12-04: "videos on paragon come through and just say attachment and
+/// go to a link. i need to be able to view it in paragon, download etc"). A video opens full screen in the player; a voice
+/// note plays in the same player; anything else opens. Every one can be saved or shared (downloaded first, under its name).
+struct MediaAttachment: View {
+    let item: MediaItem
+    let url: URL
+    @State private var playing = false
+    @State private var file: URL?
+    @State private var fetching = false
+
+    private var type: String { (item.type ?? "").lowercased() }
+    private var isVideo: Bool { type.hasPrefix("video") }
+    private var isAudio: Bool { type.hasPrefix("audio") }
+    private var label: String {
+        if let n = item.name, !n.isEmpty { return n }
+        if isVideo { return "Video" }
+        if isAudio { return "Voice note" }
+        if type == "application/pdf" { return "PDF" }
+        if type.contains("vcard") { return "Contact card" }
+        return "Attachment"
+    }
+    private var ext: String {
+        let map = ["video/3gpp": "3gp", "video/mp4": "mp4", "video/quicktime": "mov", "audio/amr": "amr", "audio/mpeg": "mp3",
+                   "audio/mp4": "m4a", "application/pdf": "pdf", "text/vcard": "vcf", "text/x-vcard": "vcf"]
+        return map[type] ?? (url.pathExtension.isEmpty ? "bin" : url.pathExtension)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if isVideo || isAudio {
+                Button { playing = true } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: isVideo ? "play.rectangle.fill" : "play.circle.fill").font(.system(size: 28))
+                        Text(isVideo ? "Play video" : "Play voice note").font(.ui)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(width: 200, height: isVideo ? 120 : 52)
+                    .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isVideo ? "Video. Tap to play." : "Voice note. Tap to play.")
+            } else {
+                Link(destination: url) {
+                    Label(label, systemImage: "doc.fill").font(.meta).foregroundStyle(Theme.cyan).lineLimit(1)
+                }
+            }
+            HStack(spacing: 14) {
+                if let f = file {
+                    ShareLink(item: f) { Label("Save / Share", systemImage: "square.and.arrow.down").font(.meta) }
+                } else {
+                    Button { Task { await fetch() } } label: {
+                        Label(fetching ? "Getting it…" : "Save / Share", systemImage: "square.and.arrow.down").font(.meta)
+                    }
+                    .disabled(fetching)
+                }
+                Link(destination: url) { Label("Open", systemImage: "arrow.up.right.square").font(.meta) }
+            }
+            .foregroundStyle(Theme.cyan)
+        }
+        .fullScreenCover(isPresented: $playing) { MediaPlayerSheet(url: url, close: { playing = false }) }
+    }
+
+    /// The file itself, under a readable name, so Share / Save to Files / Save Video get the file, not a link.
+    private func fetch() async {
+        fetching = true
+        defer { fetching = false }
+        guard let (data, _) = try? await URLSession.shared.data(from: url) else { return }
+        let name = (item.name?.isEmpty == false ? item.name! : "\(label).\(ext)")
+        let dest = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: dest)
+        if (try? data.write(to: dest)) != nil { file = dest }
+    }
+}
+
+/// Full screen player for a texted video or voice note; says so when iOS cannot play it.
+private struct MediaPlayerSheet: View {
+    let url: URL
+    let close: () -> Void
+    @State private var player: AVPlayer?
+    @State private var failed = false
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.black.ignoresSafeArea()
+            if failed {
+                VStack(spacing: 12) {
+                    Text("This one won't play here.").foregroundStyle(.white)
+                    Link("Open it instead", destination: url).foregroundStyle(Theme.cyan)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let player {
+                VideoPlayer(player: player).ignoresSafeArea()
+            }
+            Button(action: close) {
+                Image(systemName: "xmark.circle.fill").font(.system(size: 30)).foregroundStyle(.white.opacity(0.85))
+            }
+            .padding(16)
+            .accessibilityLabel("Close")
+        }
+        .task {
+            let item = AVPlayerItem(url: url)
+            let p = AVPlayer(playerItem: item)
+            player = p
+            p.play()
+            for _ in 0..<40 {
+                try? await Task.sleep(for: .milliseconds(250))
+                if item.status == .readyToPlay { return }
+                if item.status == .failed { failed = true; return }
+            }
+        }
+        .onDisappear { player?.pause() }
     }
 }
