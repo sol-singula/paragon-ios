@@ -457,3 +457,13 @@ New message with the brand fixed: no brand, line or state picker, footer "Sends 
 place's, else the area code's (`p_state_guessed` true), else empty; `paragon_start_thread` always uses their brand and
 falls back to their own state's line. Its errors show as they come ("They already talk with us in another
 conversation…"). A branch member with no start_brand (Alyssa) is unchanged.
+
+## Build 42, 2026-12-04: Atlas's posts as flags, and Viewed (owner)
+
+Design D (`AtlasEventCard.swift`): Signed & filed (green) and the new **Viewed** (blue, event `viewed`: a customer opens
+their proposal for the first time) are one line in a tinted swallowtail flag (`SwallowtailFlag`, `AtlasFlag`): label and
+icon, then customer · place · amount · sent by (never the company; Viewed's amount only when > 0), truncating; outlined
+buttons after it (`OutlinedButtonStyle`): Open (solbuild.net/admin/lead/<id>) and, for Signed, Signed copy (icon only and
+no "sent by" on compact width). The tint drifts (gradient 3x the flag's width, 10 s back and forth; still for Reduce
+Motion). The 6 pm leaderboard keeps its accent bar. Unknown event types show the message body. The channel's gear
+("What Atlas posts here", owners only, `paragon_team_atlas_posts` / `_set`) has Signed & filed, Viewed and the leaderboard.

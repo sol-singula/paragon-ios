@@ -664,7 +664,7 @@ struct TeamMessage: Decodable, Hashable, Identifiable {
     let deleted: Bool?
     let replyTo: ReplyTo?
     let reactions: [Reaction]?
-    /// A card Atlas posted (Signed & filed, the 6 pm leaderboard); body is its plain line.
+    /// A card Atlas posted (Signed & filed, Viewed, the 6 pm leaderboard); body is its plain line.
     let event: TeamEvent?
 
     var isDeleted: Bool { deleted == true }
@@ -712,6 +712,17 @@ struct TeamEvent: Decodable, Hashable {
     let leadId: String?
     let pdf: String?
     let board: Boards?
+    /// Viewed (owner, 2026-12-04): the proposal and when the customer first opened it.
+    let key: String?
+    let doc: String?
+    let viewedAt: String?
+}
+
+/// Which of Atlas's posts a channel gets (`paragon_team_atlas_posts`): signed, viewed, scoreboard.
+struct TeamAtlasPosts: Decodable, Hashable {
+    let canEdit: Bool
+    let atlasIn: Bool?
+    let posts: [String: Bool]
 }
 
 struct TeamPage: Decodable {

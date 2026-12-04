@@ -440,6 +440,15 @@ enum API {
         try await rpc("paragon_team_react", ["p_message": message, "p_emoji": emoji, "p_on": on], as: TeamMessage.self)
     }
 
+    static func teamAtlasPosts(channel: String) async throws -> TeamAtlasPosts {
+        try await rpc("paragon_team_atlas_posts", ["p_channel": channel], as: TeamAtlasPosts.self)
+    }
+
+    /// key: signed | viewed | scoreboard. Owners only (the server says so otherwise).
+    static func teamAtlasPosts(channel: String, set key: String, on: Bool) async throws -> TeamAtlasPosts {
+        try await rpc("paragon_team_atlas_posts_set", ["p_channel": channel, "p_key": key, "p_on": on], as: TeamAtlasPosts.self)
+    }
+
     static func teamMarkRead(channel: String) async throws {
         try await call("paragon_team_mark_read", ["p_channel": channel])
     }

@@ -16,6 +16,8 @@ struct ChannelView: View {
     @State private var editing: TeamMessage?
     @State private var viewing: ViewedImage?
     @State private var bellOpen = false
+    @State private var atlasPosts: TeamAtlasPosts?
+    @State private var atlasPostsOpen = false
     @State private var error: String?
     @State private var readMark: String?
     @State private var scrollKey = 0
@@ -43,12 +45,23 @@ struct ChannelView: View {
                     if n > 0 { Text("\(n) people\(channel?.atlasIn == true ? " · Atlas" : "")").font(.system(size: 11)).foregroundStyle(Theme.muted) }
                 }
             }
+            if atlasPosts?.canEdit == true {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { atlasPostsOpen = true } label: { Image(systemName: "gearshape").foregroundStyle(Theme.secondary) }
+                        .accessibilityLabel("What Atlas posts here")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { bellOpen = true } label: { Image(systemName: bellIcon).foregroundStyle(Theme.secondary) }
                     .accessibilityLabel("Notifications for this channel")
             }
         }
         .sheet(isPresented: $bellOpen) { ChannelBellSheet(channelId: channelId).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $atlasPostsOpen) {
+            AtlasPostsSheet(channelId: channelId, channelName: channel?.name ?? "", posts: $atlasPosts)
+                .presentationDetents([.medium, .large])
+        }
+        .task(id: channelId) { atlasPosts = try? await API.teamAtlasPosts(channel: channelId) }
         .sheet(item: $editing) { m in EditMessageSheet(message: m) { merge([$0]) } }
         .fullScreenCover(item: $viewing) { v in ImageViewer(url: v.url) }
         .task { readMark = channel?.lastReadAt; await poll() }
