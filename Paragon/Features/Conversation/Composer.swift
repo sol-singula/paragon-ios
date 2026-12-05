@@ -32,6 +32,9 @@ struct Composer: View {
     /// Words I typed are in the box (true) or it was sent or cleared (false):
     /// teammates see "Mason is typing" (the desktop's onTyping).
     var onTyping: ((Bool) -> Void)? = nil
+    /// The conversation voice to text reads for names and words (owner, 2026-12-05); a personal line has no person.
+    var dictateThread: String? = nil
+    var dictatePerson: String? = nil
     /// Hands over the words and the picked files; it returns at once.
     let send: (String, [OutFile]) -> Void
 
@@ -48,6 +51,7 @@ struct Composer: View {
     @State private var importTypes: [UTType] = [.item]
     @State private var emoji = false
     @State private var error: String?
+    @State private var dictation = Dictation()
 
     private static let maxFiles = 10
     private static let maxBytes = 15 * 1024 * 1024
@@ -71,33 +75,11 @@ struct Composer: View {
                 } else {
                     if let error { Text(error).font(.system(size: 11)).foregroundStyle(Theme.rose).lineLimit(2) }
                     if !files.isEmpty { tray }
+                    if dictation.state != .idle { listening }
                     HStack(alignment: .bottom, spacing: 6) {
-                        HStack(spacing: 2) {
-                            attachMenu
-                            Button { importTypes = [.gif]; importing = true } label: {
-                                Text("GIF").font(.system(size: 11, weight: .heavy)).foregroundStyle(Theme.muted)
-                                    .frame(width: 30, height: 36)
-                            }
-                            .disabled(files.count >= Self.maxFiles)
-                            .accessibilityLabel("Add a GIF")
-                            Button { emoji.toggle() } label: {
-                                Image(systemName: "face.smiling").font(.system(size: 18)).foregroundStyle(emoji ? Theme.teal : Theme.muted)
-                                    .frame(width: 30, height: 36)
-                            }
-                            .accessibilityLabel("Emoji")
-                            .popover(isPresented: $emoji) {
-                                EmojiGrid(emoji: EmojiGrid.texting) { draft += $0 }
-                                    .padding(10)
-                                    .presentationCompactAdaptation(.popover)
-                            }
-                            if let promise {
-                                Button(action: promise) {
-                                    Image(systemName: "hand.raised").font(.system(size: 16)).foregroundStyle(Theme.muted)
-                                        .frame(width: 30, height: 36)
-                                }
-                                .accessibilityLabel("Add a promise or follow up")
-                            }
-                        }
+                        // One + for what is used now and then (owner, 2026-12-05: "very complicated and compact ...
+                        // a lot of buttons"): photos, files, GIF, emoji, promise. The box, the mic and Send stay.
+                        plusMenu
                         TextField("", text: $draft, prompt: Text(placeholder).foregroundStyle(Theme.muted), axis: .vertical)
                             // One line until you type, then it grows to 8 and scrolls (founder, 2026-11-10).
                             .lineLimit(1...8)
@@ -106,6 +88,7 @@ struct Composer: View {
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.input))
                             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(focused ? Theme.teal.opacity(0.6) : Theme.inputBorder))
+                        micButton
                         Button { go() } label: {
                             ZStack {
                                 Circle().fill(canSend ? Theme.teal : Theme.hover).frame(width: 34, height: 34)
@@ -133,7 +116,7 @@ struct Composer: View {
             restoredDraft = nil
             onTyping?(!v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .onDisappear { Drafts.shared.flush(); onTyping?(false) }
+        .onDisappear { Drafts.shared.flush(); onTyping?(false); dictation.cancel() }
         .onChange(of: scenePhase) { _, p in if p != .active { Drafts.shared.flush() } }
         .onChange(of: autoFocus, initial: true) { _, on in
             guard on else { return }
@@ -150,17 +133,100 @@ struct Composer: View {
         }
     }
 
-    private var attachMenu: some View {
+    private var plusMenu: some View {
         Menu {
             Button { picking = true } label: { Label("Photos", systemImage: "photo.on.rectangle") }
+                .disabled(files.count >= Self.maxFiles)
             Button { importTypes = [.item]; importing = true } label: { Label("Files", systemImage: "doc") }
+                .disabled(files.count >= Self.maxFiles)
             Button { importTypes = [.gif]; importing = true } label: { Label("GIF", systemImage: "sparkles.rectangle.stack") }
+                .disabled(files.count >= Self.maxFiles)
+            Button { emoji = true } label: { Label("Emoji", systemImage: "face.smiling") }
+            if let promise {
+                Divider()
+                Button(action: promise) { Label("Add a promise or follow up", systemImage: "hand.raised") }
+            }
         } label: {
-            Image(systemName: "paperclip").font(.system(size: 17)).foregroundStyle(Theme.muted)
-                .frame(width: 30, height: 36)
+            Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(emoji ? Theme.teal : Theme.muted)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(Theme.hover))
+                .padding(.bottom, 1)
         }
-        .disabled(files.count >= Self.maxFiles)
-        .accessibilityLabel("Add a photo, file or GIF")
+        .accessibilityLabel("More: photos, files, GIF, emoji, promise")
+        .popover(isPresented: $emoji) {
+            EmojiGrid(emoji: EmojiGrid.texting) { draft += $0 }
+                .padding(10)
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    /// Voice to text: tap, talk, tap again. The words land in the box; nothing is sent by itself.
+    private var micButton: some View {
+        Button {
+            switch dictation.state {
+            case .idle:
+                focused = false
+                Task { if let why = await dictation.start() { error = why } else { error = nil } }
+            case .recording: finishDictation()
+            case .working: break
+            }
+        } label: {
+            Group {
+                switch dictation.state {
+                case .recording:
+                    HStack(spacing: 4) {
+                        Image(systemName: "stop.fill").font(.system(size: 10, weight: .bold))
+                        Text(Dictation.clock(dictation.seconds)).font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                    }
+                    .foregroundStyle(.white).padding(.horizontal, 10).frame(height: 34)
+                    .background(Capsule().fill(Theme.rose))
+                case .working:
+                    ProgressView().tint(Theme.teal).frame(width: 34, height: 34).background(Circle().fill(Theme.hover))
+                case .idle:
+                    Image(systemName: "mic").font(.system(size: 16)).foregroundStyle(Theme.muted)
+                        .frame(width: 34, height: 34).background(Circle().fill(Theme.hover))
+                }
+            }
+            .padding(.bottom, 1)
+        }
+        .disabled(dictation.state == .working)
+        .accessibilityLabel(dictation.state == .recording ? "Stop recording" : "Voice to text")
+    }
+
+    private var listening: some View {
+        HStack(spacing: 8) {
+            if dictation.state == .recording {
+                Circle().fill(Theme.rose).frame(width: 8, height: 8)
+                Text("Listening").font(.meta.weight(.semibold)).foregroundStyle(Theme.text)
+                Text(Dictation.clock(dictation.seconds)).font(.meta).monospacedDigit().foregroundStyle(Theme.muted)
+                Spacer()
+                Button("Cancel") { dictation.cancel() }.font(.meta).foregroundStyle(Theme.muted)
+                Button("Done") { finishDictation() }.font(.meta.weight(.semibold)).foregroundStyle(Theme.teal)
+            } else {
+                ProgressView().controlSize(.small).tint(Theme.teal)
+                Text("Turning it into text…").font(.meta).foregroundStyle(Theme.muted)
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.hover))
+    }
+
+    private func finishDictation() {
+        Task {
+            switch await dictation.finish(thread: dictateThread, person: dictatePerson) {
+            case .success(let said):
+                guard !said.isEmpty else { error = "Nothing heard. Try again a little closer to the phone."; return }
+                // At the end of what is typed (SwiftUI's TextField gives no cursor), with a space between.
+                let sep = draft.isEmpty || draft.hasSuffix(" ") || draft.hasSuffix("\n") ? "" : " "
+                draft += sep + said
+                error = nil
+                focused = true
+            case .failure(let e):
+                error = e.localizedDescription
+            }
+        }
     }
 
     private var tray: some View {

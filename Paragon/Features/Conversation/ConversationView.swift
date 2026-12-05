@@ -66,6 +66,7 @@ struct ConversationView: View {
                          promise: currentThread == nil ? nil : addPromise,
                          autoFocus: focusComposer,
                          onTyping: { on in Typing.shared.say(personId: personId, threadId: currentThread, on: on) },
+                         dictateThread: currentThread, dictatePerson: personId,
                          send: send)
                     // One box per conversation: a branch chip brings that thread's draft.
                     .id(draftKey)

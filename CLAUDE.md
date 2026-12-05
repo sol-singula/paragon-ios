@@ -467,3 +467,14 @@ buttons after it (`OutlinedButtonStyle`): Open (solbuild.net/admin/lead/<id>) an
 no "sent by" on compact width). The tint drifts (gradient 3x the flag's width, 10 s back and forth; still for Reduce
 Motion). The 6 pm leaderboard keeps its accent bar. Unknown event types show the message body. The channel's gear
 ("What Atlas posts here", owners only, `paragon_team_atlas_posts` / `_set`) has Signed & filed, Viewed and the leaderboard.
+
+## Build 45, 2026-12-05: voice to text, and a calmer composer (owner)
+
+"The area around our text box ... is very complicated and compact ... we need to add another for voice to text ... a smart
+model that can accurately know what they're saying." The composer is **+ · box · mic · Send**: photos, files, GIF, emoji
+and Add a promise moved into the + menu (nothing removed). The mic (`Core/Dictation.swift`) records AAC .m4a with
+AVAudioRecorder (16 kHz mono, at most 3 minutes, never during a call), tap again or Done to stop, Cancel throws it away;
+`API.dictate` posts it to `paragon-dictate` (paragon repo) with the thread and person, and the words are added to the end
+of the box to read and edit: dictation never sends. The server transcribes with OpenAI gpt-4o-transcribe told our trade
+words and the conversation (read with the member's own token), then Claude cleans it up; the audio file is deleted at
+once and neither the audio nor the words are stored. The microphone description says it is also used to dictate.

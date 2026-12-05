@@ -250,6 +250,7 @@ struct PersonalThreadView: View {
                          blocked: t.person?.isStopped == true ? "They replied STOP" : nil,
                          placeholder: Composer.placeholder(for: t.person?.name ?? name, named: t.person?.hasName != false),
                          promise: { promising = PromiseTarget(threadId: threadId, personId: t.person?.id, name: t.person?.name ?? name) },
+                         dictateThread: threadId,
                          send: send)
             } else {
                 Spacer(); ProgressView().tint(Theme.muted); Spacer()

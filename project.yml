@@ -76,7 +76,7 @@ targets:
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
 
         NSMicrophoneUsageDescription:
-          Paragon uses the microphone when you answer or place a call.
+          Paragon uses the microphone when you answer or place a call, and when you tap the mic to dictate a text.
         # voip: a call rings the phone through PushKit and CallKit, even
         # locked or with the app closed. audio: the call keeps going when the
         # screen locks. remote-notification: texts and missed calls.
@@ -89,7 +89,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: net.solbuild.paragon
         MARKETING_VERSION: "0.10.32"
-        CURRENT_PROJECT_VERSION: "44"
+        CURRENT_PROJECT_VERSION: "45"
         SWIFT_VERSION: "5.10"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic

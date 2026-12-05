@@ -90,6 +90,37 @@ enum API {
         return try decode(T.self, data)
     }
 
+    /// Voice to text (owner, 2026-12-05): one recording to `paragon-dictate` as multipart (the desktop's
+    /// `api.dictate`), the words back. The function reads the conversation for names and words with this
+    /// member's own access; nothing is stored.
+    static func dictate(audio: Data, thread: String?, person: String?) async throws -> String {
+        if Demo.on { return "" }
+        var req = URLRequest(url: AppConfig.supabaseURL.appendingPathComponent("functions/v1/paragon-dictate"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 60
+        let boundary = "paragon-\(UUID().uuidString)"
+        req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        req.setValue(AppConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        req.setValue("Bearer \(try await Supa.accessToken())", forHTTPHeaderField: "Authorization")
+        var body = Data()
+        func field(_ name: String, _ value: String) {
+            body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8))
+        }
+        if let thread { field("thread_id", thread) }
+        if let person { field("person_id", person) }
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"dictation.m4a\"\r\nContent-Type: audio/mp4\r\n\r\n".utf8))
+        body.append(audio)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        req.httpBody = body
+        let (data, response) = try await URLSession.shared.data(for: req)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        guard (200..<300).contains(status) else {
+            throw APIError.server((obj?["error"] as? String) ?? "Couldn't turn that into text (\(status)).")
+        }
+        return ((obj?["text"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// PostgREST on one of Nexus's own tables, as the desktop's booking does
     /// (web/src/screens/inbox/IntakeCard.tsx: `appointment_types`, `users`,
     /// `appointments`, `activity_main`, ...). Only the after-call card books
