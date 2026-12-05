@@ -690,6 +690,19 @@ struct TeamEvent: Decodable, Hashable {
         let calls: Int
         let talkMin: Int
         let texts: Int
+        /// The same span of the previous period (owner, 2026-12-05); absent on older posts.
+        let prev: Prev?
+    }
+    /// The previous period's numbers up to the same point: yesterday, last week, last month.
+    struct Prev: Decodable, Hashable {
+        let label: String?
+        let sold: Double
+        let signed: Int
+        let appts: Int
+        let calls: Int
+        let texts: Int
+        let leadsCall: Int?
+        let leadsWeb: Int?
     }
     struct Board: Decodable, Hashable {
         let label: String
@@ -701,8 +714,11 @@ struct TeamEvent: Decodable, Hashable {
         let leadsCall: Int
         let leadsWeb: Int
         let rows: [Row]
+        /// "yesterday" | "last week" | "last month", and that period's totals (owner, 2026-12-05).
+        let vs: String?
+        let prev: Prev?
     }
-    struct Boards: Decodable, Hashable { let day: Board; let week: Board }
+    struct Boards: Decodable, Hashable { let day: Board; let week: Board; let month: Board? }
     let type: String
     let customer: String?
     let place: String?

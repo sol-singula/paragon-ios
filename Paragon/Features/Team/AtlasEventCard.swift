@@ -3,10 +3,11 @@ import SwiftUI
 /// Atlas's posts in team chat, as on the desktop. "Signed & filed" and "Viewed" are design D (owner, 2026-12-04): one
 /// line in a tinted swallowtail flag (label with its icon, then the details, truncating), with outlined buttons after
 /// it, and the tint drifting slowly ("Drift"; still for Reduce Motion). The 6 pm leaderboard keeps its accent bar with
-/// Day / Week. Any other event type is not drawn here: the row shows the message body.
+/// Day / Week / Month, each against yesterday / last week / last month up to the same point (owner, 2026-12-05). Any
+/// other event type is not drawn here: the row shows the message body.
 struct AtlasEventCard: View {
     let e: TeamEvent
-    @State private var week = false
+    @State private var tab = 0  // 0 day, 1 week, 2 month
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -21,7 +22,7 @@ struct AtlasEventCard: View {
         switch e.type {
         case "signed": flagRow(.signed)
         case "viewed": flagRow(.viewed)
-        default: if let b = e.board { scoreboard(week ? b.week : b.day) }
+        default: if let b = e.board { scoreboard(tab == 2 ? (b.month ?? b.day) : tab == 1 ? b.week : b.day) }
         }
     }
 
@@ -68,11 +69,33 @@ struct AtlasEventCard: View {
     }
     private func talk(_ m: Int) -> String { m >= 60 ? "\(m / 60)h \(m % 60)m" : "\(m)m" }
 
-    private func field(_ k: String, _ v: String, bold: Bool = false) -> some View {
+    private func field(_ k: String, _ v: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(k).foregroundStyle(Theme.muted).frame(width: 118, alignment: .leading)
-            Text(v).fontWeight(bold ? .semibold : .regular).foregroundStyle(Theme.text).monospacedDigit()
+            v.foregroundColor(Theme.text).monospacedDigit()
         }.font(.system(size: 14))
+    }
+
+    private func footnote(_ b: TeamEvent.Board) -> String {
+        guard b.prev != nil, let vs = b.vs else { return "" }
+        return " · ▲▼ against \(vs) up to the same point"
+    }
+
+    /// The tabs this post has: Day and Week always, Month on posts since 2026-12-05.
+    private var tabs: [Int] { e.board?.month == nil ? [0, 1] : [0, 1, 2] }
+
+    private func delta(_ now: Int, _ then: Int?, lead: Bool = true) -> Text {
+        delta(Double(now), then.map { Double($0) }, lead: lead)
+    }
+
+    /// The change against the previous period: ▲ green, ▼ rose, = when the same; nothing on an older post.
+    private func delta(_ now: Double, _ then: Double?, money m: Bool = false, lead: Bool = true) -> Text {
+        guard let then else { return Text("") }
+        let d = ((now - then) * 100).rounded() / 100
+        let v = m ? money(abs(d)) : "\(Int(abs(d)))"
+        let s = d > 0 ? "▲\(v)" : d < 0 ? "▼\(v)" : "="
+        let c = d > 0 ? Color(hex: 0x10B981) : d < 0 ? Theme.rose : Theme.muted
+        return Text((lead ? " " : "") + s).font(.system(size: 12)).foregroundColor(c)
     }
 
     private func bar<C: View>(_ color: Color, @ViewBuilder _ content: () -> C) -> some View {
@@ -87,20 +110,32 @@ struct AtlasEventCard: View {
         let mostCalls = rows.map(\.calls).max() ?? 0, mostTexts = rows.map(\.texts).max() ?? 0, mostAppts = rows.map(\.appts).max() ?? 0
         return bar(Self.violet) {
             HStack(spacing: 10) {
-                Text("\(week ? "Week so far" : "End of day") · \(b.label)").font(.system(size: 14, weight: .semibold)).foregroundStyle(Self.violet)
-                ForEach([false, true], id: \.self) { w in
-                    Button { week = w } label: {
-                        Text(w ? "Week" : "Day").font(.system(size: 12, weight: .medium))
+                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.system(size: 14, weight: .semibold)).foregroundStyle(Self.violet)
+                ForEach(tabs, id: \.self) { t in
+                    Button { tab = t } label: {
+                        Text(["Day", "Week", "Month"][t]).font(.system(size: 12, weight: .medium))
                             .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(week == w ? Self.violet.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 4))
-                            .foregroundStyle(week == w ? Self.violet : Theme.muted)
+                            .background(tab == t ? Self.violet.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 4))
+                            .foregroundStyle(tab == t ? Self.violet : Theme.muted)
                     }.buttonStyle(.plain)
                 }
             }
-            field("Sold", "\(money(b.sold)) · \(b.signed) signed", bold: true)
-            field("New leads", "\(b.leadsCall + b.leadsWeb) (\(b.leadsCall) called in · \(b.leadsWeb) web forms)")
-            field("Appointments set", "\(b.appts)")
-            field("Calls · texts", "\(b.calls) calls · \(b.texts) texts")
+            let p = b.prev
+            let soldText: Text = Text(money(b.sold)).fontWeight(.semibold) + delta(b.sold, p?.sold, money: true)
+            let signedText: Text = Text(" · \(b.signed) signed") + delta(b.signed, p?.signed)
+            field("Sold", soldText + signedText)
+            let leads = b.leadsCall + b.leadsWeb
+            let prevLeads: Int? = p.map { ($0.leadsCall ?? 0) + ($0.leadsWeb ?? 0) }
+            let leadsText: Text = Text("\(leads)") + delta(leads, prevLeads)
+            field("New leads", leadsText + Text(" (\(b.leadsCall) called in · \(b.leadsWeb) web forms)").foregroundColor(Theme.muted))
+            field("Appointments set", Text("\(b.appts)") + delta(b.appts, p?.appts))
+            let callsText: Text = Text("\(b.calls) calls") + delta(b.calls, p?.calls)
+            let textsText: Text = Text(" · \(b.texts) texts") + delta(b.texts, p?.texts)
+            field("Calls · texts", callsText + textsText)
+            if let p, let vs = b.vs {
+                field(vs.prefix(1).uppercased() + String(vs.dropFirst()),
+                      Text("\(p.label ?? ""): \(money(p.sold)) · \(p.signed) signed · \(p.appts) appts · \(p.calls) calls · \(p.texts) texts").foregroundColor(Theme.muted))
+            }
             if !rows.isEmpty {
                 Text("Leaderboard").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text).padding(.top, 8)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -110,6 +145,7 @@ struct AtlasEventCard: View {
                             Text("Person").gridColumnAlignment(.leading)
                             Text("Sold"); Text("Signed"); Text("Appts  ").gridColumnAlignment(.trailing)
                             Text("Calls  "); Text("Talk"); Text("Texts  ")
+                            if b.prev != nil { Text("vs \(b.vs == "yesterday" ? "yday" : b.vs ?? "")") }
                         }.font(.system(size: 12)).foregroundStyle(Theme.muted)
                         ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
                             GridRow {
@@ -121,12 +157,13 @@ struct AtlasEventCard: View {
                                 badge("\(r.calls)", r.calls > 0 && r.calls == mostCalls ? "📞" : nil)
                                 Text(talk(r.talkMin)).foregroundStyle(Theme.secondary)
                                 badge("\(r.texts)", r.texts > 0 && r.texts == mostTexts ? "💬" : nil)
+                                if b.prev != nil { delta(r.calls + r.texts, (r.prev?.calls ?? 0) + (r.prev?.texts ?? 0), lead: false) }
                             }.font(.system(size: 14)).monospacedDigit()
                         }
                     }
                 }
             }
-            Text("Ranked by sold, then signed, then calls and texts. 📞 most calls · 💬 most texts · 🔥 most appointments")
+            Text("Ranked by sold, then signed, then calls and texts. 📞 most calls · 💬 most texts · 🔥 most appointments\(footnote(b))")
                 .font(.system(size: 11)).foregroundStyle(Theme.muted).padding(.top, 2)
         }
     }
@@ -267,7 +304,7 @@ struct AtlasPostsSheet: View {
     private static let items: [(key: String, label: String, sub: String)] = [
         ("signed", "Signed & filed", "A customer signs and the signed copy is filed on their record."),
         ("viewed", "Viewed", "A customer opens their proposal for the first time."),
-        ("scoreboard", "End of day leaderboard", "6 pm: sold, signed, new leads, appointments, calls and texts, and everyone’s numbers for the day and week."),
+        ("scoreboard", "End of day leaderboard", "6 pm: sold, signed, new leads, appointments, calls and texts, and everyone’s numbers for the day, week and month, against yesterday, last week and last month."),
     ]
 
     var body: some View {
