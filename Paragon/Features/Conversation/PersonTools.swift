@@ -52,11 +52,14 @@ struct WhoIsThisBar: View {
 }
 
 /// Release a conversation (hold its row): out of my lists with a reason,
-/// logged. The inbox and Personal both use it. "Add a promise instead"
-/// (founder, 2026-11-10: "everything should be promises") closes this and
-/// opens Add promise with the reason as WHAT; when the reason reads like a
-/// job still to do (`looksLikeFollowUp`, the desktop's words) it is the
-/// highlighted choice.
+/// logged. The inbox and Personal both use it. It always asks whether to
+/// keep reaching out to this number (owner, 2026-12-06, the desktop's
+/// dialog): Keep their plan (`p_cancel_plans` false: tries, promises and
+/// follow-ups carry on) or Stop all contact (true: every promise, the
+/// contact plan and every reminder go). Nothing is picked when it opens.
+/// "Add a promise instead" (founder, 2026-11-10) is a small link that closes
+/// this and opens Add promise with the reason as WHAT; it says more when the
+/// reason reads like a job still to do (`looksLikeFollowUp`).
 struct ReleaseSheet: View {
     let name: String
     let threadId: String
@@ -68,48 +71,67 @@ struct ReleaseSheet: View {
     /// After the server answers, yes or no.
     let onDone: () -> Void
 
+    private enum Choice { case keep, stop }
+
     @Environment(\.dismiss) private var dismiss
     @State private var why = ""
+    @State private var choice: Choice?
     @State private var busy = false
     @State private var error: String?
     @FocusState private var focused: Bool
 
+    private var reasonOK: Bool { why.trimmingCharacters(in: .whitespacesAndNewlines).count >= 3 }
+
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Takes this conversation out of your lists now. It comes back the moment they text or call again. Your reason is saved in the log.")
-                    .font(.meta).foregroundStyle(Theme.secondary)
-                TextField("", text: $why, prompt: Text("Why? (wrong number, handled on a call, spam, they said no thanks…)").foregroundStyle(Theme.muted), axis: .vertical)
-                    .lineLimit(3...6)
-                    .font(.ui).foregroundStyle(Theme.text)
-                    .focused($focused)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.input))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focused ? Theme.cyan.opacity(0.6) : Theme.inputBorder))
-                if followUp {
-                    Text("Sounds like something is still owed to them. Make it a promise so it has an owner and a time.")
-                        .font(.meta).foregroundStyle(Theme.violet)
-                }
-                if let error { Text(error).font(.meta).foregroundStyle(Theme.rose) }
-                if let onPromise {
-                    Button {
-                        let what = String(why.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
-                        dismiss()
-                        onPromise(what)
-                    } label: {
-                        Label("Add a promise instead", systemImage: "hands.clap")
-                            .font(.system(size: 15, weight: .semibold))
-                            .frame(maxWidth: .infinity).frame(height: 44)
-                            .foregroundStyle(followUp ? Color.white : Theme.violet)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(followUp ? Theme.violet : Theme.violet.opacity(0.14)))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    TextField("", text: $why, prompt: Text("Why? (wrong number, said no thanks, spam…)").foregroundStyle(Theme.muted), axis: .vertical)
+                        .lineLimit(3...6)
+                        .font(.ui).foregroundStyle(Theme.text)
+                        .focused($focused)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.input))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focused ? Theme.cyan.opacity(0.6) : Theme.inputBorder))
+                    Text("Keep reaching out to this number?")
+                        .font(.meta).foregroundStyle(Theme.muted)
+                        .padding(.top, 4)
+                    HStack(spacing: 8) {
+                        choiceButton("Keep their plan", .keep, tint: Theme.cyan)
+                        choiceButton("Stop all contact", .stop, tint: Theme.rose)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(busy)
+                    switch choice {
+                    case .keep:
+                        Text("Leaves your lists. Their tries, promises and follow-ups still come up as planned.")
+                            .font(.meta).foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    case .stop:
+                        Text("This removes all promises, their contact plan, and every text and call reminder for this number. Nobody reaches out again unless they text or call us.")
+                            .font(.metaMedium).foregroundStyle(Theme.rose)
+                            .fixedSize(horizontal: false, vertical: true)
+                    case nil:
+                        EmptyView()
+                    }
+                    if let error { Text(error).font(.meta).foregroundStyle(Theme.rose) }
+                    if let onPromise {
+                        Button {
+                            let what = String(why.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+                            dismiss()
+                            onPromise(what)
+                        } label: {
+                            Text(followUp ? "Sounds like something is still owed. Add a promise instead" : "Add a promise instead")
+                                .underline(followUp)
+                                .font(.meta).foregroundStyle(Theme.violet)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                        .padding(.top, 2)
+                    }
                 }
-                Spacer()
+                .padding(16)
             }
-            .padding(16)
+            .scrollDismissesKeyboard(.interactively)
             .background(Theme.bg)
             .navigationTitle("Release \(name)?")
             .navigationBarTitleDisplayMode(.inline)
@@ -117,12 +139,12 @@ struct ReleaseSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Release") { release() }
-                        .fontWeight(followUp ? .regular : .semibold)
-                        .disabled(busy || why.trimmingCharacters(in: .whitespacesAndNewlines).count < 3)
+                        .fontWeight(.semibold)
+                        .disabled(busy || !reasonOK || choice == nil)
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         // Ready to type the moment it opens (founder, 2026-11-09). Focus set
         // while the sheet is still sliding in is dropped, so set it again
         // once it has settled.
@@ -133,19 +155,43 @@ struct ReleaseSheet: View {
         }
     }
 
+    /// One of the two equal choices: plain bordered, or the tint's border
+    /// and a faint wash once picked.
+    private func choiceButton(_ label: String, _ c: Choice, tint: Color) -> some View {
+        let on = choice == c
+        return Button { choice = c } label: {
+            Text(label)
+                .font(.system(size: 14, weight: on ? .semibold : .regular))
+                .foregroundStyle(on ? tint : Theme.text)
+                .lineLimit(1).minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity).frame(height: 42)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(on ? tint.opacity(0.10) : Color.clear))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(on ? tint.opacity(0.85) : Theme.inputBorder, lineWidth: on ? 1.5 : 1))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(busy)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
     private var followUp: Bool { onPromise != nil && looksLikeFollowUp(why) }
 
     /// Instant (founder, 2026-11-09): closes and leaves the list now; a
     /// refusal is a toast with the reason, and the list reads again.
     private func release() {
+        guard let choice, reasonOK else { return }
         busy = true
         let reason = why.trimmingCharacters(in: .whitespacesAndNewlines)
-        let thread = threadId, name = name, onDone = onDone
-        Toast.shared.show("Released \(name)")
+        let thread = threadId, onDone = onDone
+        let stop = choice == .stop
+        Toast.shared.show(stop ? "All future contact cancelled. It comes back only if they text or call."
+                               : "Off your lists. Their contact plan carries on.")
         onGone?()
         dismiss()
         Task { @MainActor in
-            do { try await API.releaseThread(thread, reason: reason) }
+            do { try await API.releaseThread(thread, reason: reason, cancelPlans: stop) }
             catch { Toast.shared.show("Could not release it: \(error.localizedDescription)", error: true) }
             onDone()
         }

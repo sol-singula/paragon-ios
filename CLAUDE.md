@@ -478,3 +478,12 @@ AVAudioRecorder (16 kHz mono, at most 3 minutes, never during a call), tap again
 of the box to read and edit: dictation never sends. The server transcribes with OpenAI gpt-4o-transcribe told our trade
 words and the conversation (read with the member's own token), then Claude cleans it up; the audio file is deleted at
 once and neither the audio nor the words are stored. The microphone description says it is also used to dictate.
+
+## Build 46, 2026-12-06: Release always asks keep or stop (owner)
+
+`ReleaseSheet` is the desktop's dialog: "Release <name>?", the reason box, then "Keep reaching out to this number?" with
+two equal buttons, **Keep their plan** (cyan) and **Stop all contact** (rose), nothing picked on open. Release needs a
+reason of 3+ characters and a choice. `API.releaseThread(_:reason:cancelPlans:)` sends `p_cancel_plans` to
+`paragon_thread_release`: false keeps their tries, promises and follow-ups; true removes every promise, the contact plan
+and every text and call reminder for the number (it comes back only if they text or call). "Add a promise instead" is a
+small violet link now, not a button.

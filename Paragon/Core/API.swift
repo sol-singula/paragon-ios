@@ -266,9 +266,11 @@ enum API {
     }
 
     /// Off the waiting list with a reason (logged). It comes back when they
-    /// text or call again.
-    static func releaseThread(_ thread: String, reason: String) async throws {
-        try await call("paragon_thread_release", ["p_thread": thread, "p_reason": reason])
+    /// text or call again. `cancelPlans` true stops all contact (every
+    /// promise, the contact plan and every reminder for the number); false
+    /// keeps their plan running.
+    static func releaseThread(_ thread: String, reason: String, cancelPlans: Bool) async throws {
+        try await call("paragon_thread_release", ["p_thread": thread, "p_reason": reason, "p_cancel_plans": cancelPlans])
     }
 
     /// Homeowner, contractor, vendor or spam. Returns how many conversations
