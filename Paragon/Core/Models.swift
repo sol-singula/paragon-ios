@@ -370,6 +370,8 @@ struct TimelineEvent: Decodable, Hashable, Identifiable {
     let automated: Bool?
     let by: String?
     let atlas: Bool?
+    /// The line it came in on when not the conversation's own ("Toll free"): an old Solara text to the 877.
+    let via: String?
     let duration: Double?
     let answered: Bool?
     let voicemailUrl: String?

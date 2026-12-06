@@ -184,7 +184,7 @@ struct TextBubble: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if hasText || media.isEmpty {
                         // No textSelection: holding the message is the reaction bar (Copy is on it).
-                        Text(hasText ? e.body! : "(no text)")
+                        Text(hasText ? Linkify.attributed(e.body!) : AttributedString("(no text)"))
                             .font(.ui)
                             .foregroundStyle(hasText ? Theme.text : Theme.muted)
                     }
@@ -283,6 +283,7 @@ struct TextBubble: View {
             else if e.automated == true { parts.append("Automated") }
             else if let by = e.by, !by.isEmpty { parts.append(by.split(separator: " ").first.map(String.init) ?? by) }
         }
+        if let via = e.via, !via.isEmpty { parts.append("via \(via)") }
         if failed { parts.append("Not delivered") }
         return parts.joined(separator: " · ")
     }
@@ -309,7 +310,7 @@ struct PendingBubble: View {
                         // A reaction on its way: the emoji and what it answers.
                         Text("\(r.emoji) to \u{201C}\(Reactions.short(r.quote))\u{201D}").font(.ui).foregroundStyle(Theme.text)
                     } else if !item.body.isEmpty {
-                        Text(item.body).font(.ui).foregroundStyle(Theme.text).textSelection(.enabled)
+                        Text(Linkify.attributed(item.body)).font(.ui).foregroundStyle(Theme.text).textSelection(.enabled)
                     }
                     ForEach(item.files) { f in
                         if let img = f.preview {
@@ -699,5 +700,28 @@ private struct MediaPlayerSheet: View {
             }
         }
         .onDisappear { player?.pause() }
+    }
+}
+
+/// Links in a text open in the browser (owner, 2026-12-05: "make links in or outbound clickable"). The desktop's
+/// `lib/linkify.tsx` rule: only an address starting with http(s):// or www. is a link, so a sentence's period never
+/// makes one; the whole address shows, in cyan, underlined.
+enum Linkify {
+    private typealias FG = AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    static func attributed(_ body: String) -> AttributedString {
+        var out = AttributedString(body)
+        guard let det = detector else { return out }
+        let ns = body as NSString
+        for r in det.matches(in: body, range: NSRange(location: 0, length: ns.length)) {
+            let shown = ns.substring(with: r.range).lowercased()
+            guard shown.hasPrefix("http://") || shown.hasPrefix("https://") || shown.hasPrefix("www."),
+                  let url = r.url, let range = Range(r.range, in: body), let ar = Range(range, in: out) else { continue }
+            out[ar].link = url
+            out[ar][FG.self] = Theme.cyan
+            out[ar].underlineStyle = .single
+        }
+        return out
     }
 }

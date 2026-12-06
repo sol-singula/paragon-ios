@@ -487,3 +487,10 @@ reason of 3+ characters and a choice. `API.releaseThread(_:reason:cancelPlans:)`
 `paragon_thread_release`: false keeps their tries, promises and follow-ups; true removes every promise, the contact plan
 and every text and call reminder for the number (it comes back only if they text or call). "Add a promise instead" is a
 small violet link now, not a button.
+
+## Build 47, 2026-12-06: links open, "via Toll free" (owner)
+
+"make links in or outbound clickable": `Linkify.attributed` (Timeline.swift) makes http(s):// and www. addresses in a
+text tappable (cyan, underlined), the desktop's `lib/linkify.tsx` rule, in their texts and ours (sending ones too). A
+text that came in on another line than the conversation's (`TimelineEvent.via`, from `paragon_person`: an old Solara
+customer texting the 877) reads "9:14 am · via Toll free" under it.
