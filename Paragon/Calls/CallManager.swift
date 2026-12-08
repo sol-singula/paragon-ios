@@ -57,6 +57,11 @@ final class CallManager: NSObject {
         var parent: String = ""
         /// The line on the call (the one the customer dialed on a call in).
         var line: String?
+        /// Sitting in on a teammate's call (owner, 2026-12-08): listen only.
+        /// `name` is the teammate, `parent` their call, `thread` its
+        /// conversation, `listenWith` the person they are talking to.
+        var listening = false
+        var listenWith: String?
     }
 
     /// The branch's abbreviation first (founder, 2026-11-10: "WE MUST SHOW THE
@@ -143,6 +148,8 @@ final class CallManager: NSObject {
     @ObservationIgnored private var invites: [UUID: CallInvite] = [:]
     @ObservationIgnored private var calls: [UUID: Call] = [:]
     @ObservationIgnored private var outgoingThread: [UUID: String] = [:]
+    /// A sit-in leg being placed: its uuid → the teammate's call (paragon-voice's `listen`).
+    @ObservationIgnored private var outgoingListen: [UUID: String] = [:]
     @ObservationIgnored private var endedByUs: Set<UUID> = []
     @ObservationIgnored private var pushDone: (() -> Void)?
     @ObservationIgnored private var ringback: AVAudioPlayer?
@@ -305,6 +312,70 @@ final class CallManager: NSObject {
         }
     }
 
+    /// Sit in on a teammate's call (owner, 2026-12-08: "we cant listen in on calls on mobile.. fix
+    /// that"; the desktop's since 2026-11-11). Founders and managers only (the server says so too).
+    /// paragon-voice `control` `listen` moves their call into its conference without a sound and
+    /// answers with the call's sid; this phone then joins it with `listen`, muted, and the server's
+    /// TwiML joins it muted as well, so nothing said here can reach the call. Nobody on the call is
+    /// told, and the listener is never in its people. Through CallKit like any call (the audio
+    /// session, the lock screen, the earpiece), but no ring, no Recents, no keypad, hold or
+    /// transfer, and CallKit's unmute is refused. Stop listening (`end()`) ends this leg alone;
+    /// their call ending ends it too.
+    func listen(member: String, name: String) {
+        let first = name.split(separator: " ").first.map(String.init) ?? name
+        guard active == nil else { Toast.shared.show("You are already on a call", error: true); return }
+        ended = nil
+        if AVAudioApplication.shared.recordPermission == .undetermined { askMic() }
+        let uuid = UUID()
+        var a = Active(uuid: uuid, direction: .outgoing, name: name, brand: nil, thread: "", phase: .connecting)
+        a.listening = true
+        a.muted = true
+        active = a
+        showScreen = true
+        Task { @MainActor in
+            do {
+                let r = try await API.callListen(member: member)
+                // Stopped before the server answered.
+                guard self.active?.uuid == uuid else { return }
+                self.set(uuid) { x in
+                    x.parent = r.parent
+                    x.thread = r.threadId ?? ""
+                    if let t = r.teammate, !t.isEmpty { x.name = t }
+                }
+                self.outgoingListen[uuid] = r.parent
+                let shown = "Sitting in · \(self.active?.name ?? name)"
+                let action = CXStartCallAction(call: uuid, handle: CXHandle(type: .generic, value: shown))
+                self.controller.request(CXTransaction(action: action)) { error in
+                    Task { @MainActor in
+                        let me = CallManager.shared
+                        if let error {
+                            NSLog("Paragon: sit in refused: \(error.localizedDescription)")
+                            Toast.shared.show("Could not sit in on \(first)'s call", error: true)
+                            me.cleanup(uuid)
+                            return
+                        }
+                        let update = CXCallUpdate()
+                        update.remoteHandle = CXHandle(type: .generic, value: shown)
+                        update.localizedCallerName = shown
+                        update.hasVideo = false
+                        update.supportsDTMF = false
+                        update.supportsHolding = false
+                        update.supportsGrouping = false
+                        update.supportsUngrouping = false
+                        me.provider?.reportCall(with: uuid, updated: update)
+                    }
+                }
+                // Who they are talking to, for the screen.
+                if let t = r.threadId, let card = try? await API.callCard(t, parent: r.parent) {
+                    self.set(uuid) { $0.listenWith = card.name; $0.brand = card.brand }
+                }
+            } catch {
+                if self.active?.uuid == uuid { self.cleanup(uuid) }
+                Toast.shared.show("Could not sit in on \(first)'s call: \(error.localizedDescription)", error: true)
+            }
+        }
+    }
+
     /// Answer from inside the app (the system screen answers on its own).
     func answer() {
         guard let a = active, a.direction == .incoming else { return }
@@ -320,7 +391,7 @@ final class CallManager: NSObject {
     }
 
     func toggleMute() {
-        guard let a = active else { return }
+        guard let a = active, !a.listening else { return }
         controller.request(CXTransaction(action: CXSetMutedCallAction(call: a.uuid, muted: !a.muted))) { _ in }
     }
 
@@ -338,7 +409,7 @@ final class CallManager: NSObject {
     }
 
     func digits(_ d: String) {
-        guard let a = active else { return }
+        guard let a = active, !a.listening else { return }
         controller.request(CXTransaction(action: CXPlayDTMFCallAction(call: a.uuid, digits: d, type: .singleTone))) { _ in }
     }
 
@@ -377,7 +448,7 @@ final class CallManager: NSObject {
 
     private func cleanup(_ uuid: UUID) {
         if active?.uuid == uuid { stopRingback() }
-        if let a = active, a.uuid == uuid, a.connectedAt != nil, !a.thread.isEmpty {
+        if let a = active, a.uuid == uuid, a.connectedAt != nil, !a.thread.isEmpty, !a.listening {
             let e = Ended(thread: a.thread, name: a.name, at: Date())
             ended = e
             endedClear?.cancel()
@@ -390,6 +461,7 @@ final class CallManager: NSObject {
         invites[uuid] = nil
         calls[uuid] = nil
         outgoingThread[uuid] = nil
+        outgoingListen[uuid] = nil
         endedByUs.remove(uuid)
         if active?.uuid == uuid {
             active = nil
@@ -532,7 +604,7 @@ extension CallManager: CallDelegate {
         let uuid = call.uuid
         MainActor.assumeIsolated {
             self.set(uuid) { $0.phase = .ringing }
-            if let uuid, self.active?.uuid == uuid, self.active?.direction == .outgoing { self.startRingback() }
+            if let uuid, self.active?.uuid == uuid, self.active?.direction == .outgoing, self.active?.listening != true { self.startRingback() }
         }
     }
 
@@ -545,6 +617,13 @@ extension CallManager: CallDelegate {
             self.set(uuid) { a in
                 a.phase = .connected; a.connectedAt = Date()
                 if a.direction == .outgoing, a.parent.isEmpty { a.parent = sid }
+            }
+            // Sitting in: muted here (the server's conference has us muted too), and the system's
+            // call screen shows it muted. Not on the call's people, so nothing to read.
+            if let uuid, let a = self.active, a.uuid == uuid, a.listening {
+                self.calls[uuid]?.isMuted = true
+                self.controller.request(CXTransaction(action: CXSetMutedCallAction(call: uuid, muted: true))) { _ in }
+                return
             }
             self.watchPeople()
             TeamStore.shared.refreshSoon()
@@ -566,7 +645,7 @@ extension CallManager: CallDelegate {
     /// (during the recording whisper, say): "Call ended", not a failure.
     /// No token, no mic, no network keep their own message.
     private func hungUpRightAway(_ uuid: UUID?, _ error: Error?) -> Bool {
-        guard let error, let a = active, a.uuid == uuid else { return false }
+        guard let error, let a = active, a.uuid == uuid, !a.listening else { return false }
         let code = (error as NSError).code
         guard code == 31005 || code == 31000 else { return false }
         if let at = a.connectedAt { return Date().timeIntervalSince(at) < 10 }
@@ -581,7 +660,11 @@ extension CallManager: CallDelegate {
             guard let uuid else { return }
             let hungUp = self.hungUpRightAway(uuid, error)
             self.provider?.reportCall(with: uuid, endedAt: Date(), reason: hungUp ? .remoteEnded : .failed)
-            Toast.shared.show(hungUp ? "Call ended · They hung up right away" : "Call problem: \(error.localizedDescription)", error: !hungUp)
+            if let a = self.active, a.uuid == uuid, a.listening {
+                Toast.shared.show("Could not sit in: \(error.localizedDescription)", error: true)
+            } else {
+                Toast.shared.show(hungUp ? "Call ended · They hung up right away" : "Call problem: \(error.localizedDescription)", error: !hungUp)
+            }
             self.cleanup(uuid)
         }
     }
@@ -596,6 +679,11 @@ extension CallManager: CallDelegate {
                 self.provider?.reportCall(with: uuid, endedAt: Date(), reason: error == nil || hungUp ? .remoteEnded : .failed)
             }
             if hungUp { Toast.shared.show("Call ended · They hung up right away") }
+            // Their call ended (or moved on), so the sit-in ended with it.
+            if let a = self.active, a.uuid == uuid, a.listening, !self.endedByUs.contains(uuid) {
+                let first = a.name.split(separator: " ").first.map(String.init) ?? a.name
+                Toast.shared.show("\(first)'s call ended")
+            }
             self.cleanup(uuid)
         }
     }
@@ -618,15 +706,21 @@ extension CallManager: CXProviderDelegate {
         let uuid = action.callUUID
         MainActor.assumeIsolated {
             provider.reportOutgoingCall(with: uuid, startedConnectingAt: Date())
-            guard let thread = self.outgoingThread[uuid] else { action.fail(); self.cleanup(uuid); return }
+            let listen = self.outgoingListen[uuid]
+            let thread = self.outgoingThread[uuid]
+            guard listen != nil || thread != nil else { action.fail(); self.cleanup(uuid); return }
+            // A sit-in sends `listen` (the teammate's call) and nothing else, as the desktop does.
+            let params: [String: String] = listen.map { ["listen": $0] } ?? ["thread_id": thread ?? ""]
             Task {
                 do {
                     let t = try await API.voiceToken()
                     let options = ConnectOptions(accessToken: t.token) { b in
-                        b.params = ["thread_id": thread]
+                        b.params = params
                         b.uuid = uuid
                     }
-                    self.calls[uuid] = TwilioVoiceSDK.connect(options: options, delegate: self)
+                    let call = TwilioVoiceSDK.connect(options: options, delegate: self)
+                    if listen != nil { call.isMuted = true }
+                    self.calls[uuid] = call
                     action.fulfill()
                 } catch {
                     NSLog("Paragon: no voice token: \(error.localizedDescription)")
@@ -665,6 +759,8 @@ extension CallManager: CXProviderDelegate {
         let uuid = action.callUUID, muted = action.isMuted
         MainActor.assumeIsolated {
             guard let call = self.calls[uuid] else { action.fail(); return }
+            // Sitting in stays muted: CallKit's own Mute button cannot open the microphone.
+            if !muted, let a = self.active, a.uuid == uuid, a.listening { action.fail(); return }
             call.isMuted = muted
             self.set(uuid) { $0.muted = muted }
             action.fulfill()
@@ -674,7 +770,7 @@ extension CallManager: CXProviderDelegate {
     nonisolated func provider(_ provider: CXProvider, perform action: CXPlayDTMFCallAction) {
         let uuid = action.callUUID, digits = action.digits
         MainActor.assumeIsolated {
-            guard let call = self.calls[uuid] else { action.fail(); return }
+            guard let call = self.calls[uuid], self.active?.listening != true else { action.fail(); return }
             call.sendDigits(digits)
             action.fulfill()
         }

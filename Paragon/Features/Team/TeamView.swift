@@ -11,6 +11,7 @@ struct TeamView: View {
     @Environment(Session.self) private var session
     @State private var model = TeamModel.shared
     @State private var dndOpen = false
+    @Environment(CallManager.self) private var calls
 
     private var canOpenPersonal: Bool { ["owner", "manager"].contains(session.me?.role ?? "") }
 
@@ -86,6 +87,34 @@ struct TeamView: View {
             HStack(alignment: .top, spacing: 12) {
                 ForEach(sorted) { m in
                     let away = m.onCall != true && !presence.online.contains(m.id)
+                    if canOpenPersonal && m.onCall == true && m.id != me {
+                        // On a call: the desktop's menu, with Sit in on the call (owner, 2026-12-08).
+                        Menu {
+                            Button { router.openPersonal(of: LineOf(id: m.id, name: m.name)) } label: {
+                                Label("\(m.name.split(separator: " ").first.map(String.init) ?? m.name)\u{2019}s personal line", systemImage: "person")
+                            }
+                            if let p = m.callPersonId, !p.isEmpty {
+                                Button { Router.shared.open(.person(personId: p, threadId: nil)) } label: {
+                                    Label(m.callWith.map { "Open the call with \($0)" } ?? "Open the call", systemImage: "tray")
+                                }
+                            }
+                            Button { calls.listen(member: m.id, name: m.name) } label: {
+                                Label("Sit in on the call", systemImage: "headphones")
+                            }
+                            .disabled(calls.active != nil)
+                        } label: {
+                            VStack(spacing: 3) {
+                                MemberFace(id: m.id, name: m.name, url: m.photoUrl, size: 38)
+                                Text(m.name.split(separator: " ").first.map(String.init) ?? m.name)
+                                    .font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1)
+                                if let w = m.callWith, !w.isEmpty {
+                                    Text(w).font(.system(size: 9)).foregroundStyle(Color(hex: 0xE5484D)).lineLimit(1)
+                                }
+                            }
+                            .frame(width: 48)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
                     VStack(spacing: 3) {
                         MemberFace(id: m.id, name: m.name, url: m.photoUrl, size: 38)
                         Text(m.id == me ? "You" : (m.name.split(separator: " ").first.map(String.init) ?? m.name))
@@ -104,6 +133,7 @@ struct TeamView: View {
                         router.openPersonal(of: m.id == me ? nil : LineOf(id: m.id, name: m.name))
                     }
                     .accessibilityHint(canOpenPersonal && m.id != me ? "Opens \(m.name)\u{2019}s personal line" : "")
+                    }
                 }
                 // Atlas, always here: the violet ring.
                 VStack(spacing: 3) {

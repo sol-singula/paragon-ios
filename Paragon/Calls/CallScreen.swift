@@ -12,8 +12,11 @@ struct CallScreen: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x0F2A26), Theme.bg], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            if let a = calls.active {
+            LinearGradient(colors: [calls.active?.listening == true ? Color(hex: 0x231A3D) : Color(hex: 0x0F2A26), Theme.bg],
+                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            if let a = calls.active, a.listening {
+                ListenScreen(active: a, facts: facts)
+            } else if let a = calls.active {
                 VStack(spacing: 0) {
                     HStack {
                         Button { calls.showScreen = false } label: {
@@ -284,6 +287,88 @@ struct AddToCallSheet: View {
     }
 }
 
+/// Sitting in on a teammate's call (owner, 2026-12-08), the desktop's purple card full screen:
+/// who, with whom, how long, the job, and nothing to press but Speaker and Stop listening.
+/// No mute (always muted), keypad, add, transfer or hold.
+private struct ListenScreen: View {
+    let active: CallManager.Active
+    let facts: CallFacts?
+    @Environment(CallManager.self) private var calls
+
+    private var first: String { active.name.split(separator: " ").first.map(String.init) ?? active.name }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button { calls.showScreen = false } label: {
+                    Image(systemName: "chevron.down").font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.secondary)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Hide")
+                Spacer()
+            }
+            .padding(.horizontal, 8)
+
+            Spacer(minLength: 20)
+            ZStack {
+                Circle().fill(Theme.violet.opacity(0.18)).frame(width: 84, height: 84)
+                Image(systemName: "headphones").font(.system(size: 34, weight: .medium)).foregroundStyle(Theme.violet)
+            }
+            .overlay { Circle().strokeBorder(Theme.violet.opacity(active.phase == .connected ? 0.9 : 0.4), lineWidth: 3).padding(-9) }
+            Text(active.phase == .connected ? "Sitting in" : "Joining quietly…")
+                .font(.system(size: 13, weight: .semibold)).tracking(0.6).textCase(.uppercase)
+                .foregroundStyle(Theme.violet).padding(.top, 22)
+            Text(active.listenWith.map { "\(first) with \($0)" } ?? "\(first)'s call")
+                .font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.text)
+                .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 6).padding(.horizontal, 24)
+            if active.phase == .connected { CallClock(active: active).padding(.top, 10) }
+            if let job = facts?.job {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("Job").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(job).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.06)))
+                .padding(.top, 14).padding(.horizontal, 24)
+            }
+            HStack(alignment: .top, spacing: 6) {
+                Image(systemName: "mic.slash.fill").font(.system(size: 12))
+                Text("Listening only. Your microphone never reaches the call, and neither of them knows you are here.")
+                    .font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Theme.secondary)
+            .padding(.top, 16).padding(.horizontal, 32)
+            Spacer()
+
+            Button { calls.toggleSpeaker() } label: {
+                VStack(spacing: 8) {
+                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 22))
+                        .foregroundStyle(active.speaker ? Color.black : Theme.text)
+                        .frame(width: 66, height: 66)
+                        .background(Circle().fill(active.speaker ? Theme.text : Color.white.opacity(0.12)))
+                    Text("Speaker").font(.meta).foregroundStyle(Theme.secondary)
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 24)
+
+            Button { calls.end() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "headphones").font(.system(size: 16, weight: .semibold))
+                    Text("Stop listening").font(.system(size: 17, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity).frame(height: 54)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Theme.violet))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 32)
+            .padding(.bottom, 40)
+        }
+    }
+}
+
 /// "Calling…", "Ringing…", or the running time once connected.
 struct CallClock: View {
     let active: CallManager.Active
@@ -296,6 +381,7 @@ struct CallClock: View {
     }
 
     private func text(_ now: Date) -> String {
+        if active.listening && active.phase != .connected { return active.phase == .reconnecting ? "Reconnecting…" : "Joining…" }
         switch active.phase {
         case .ringing: return active.direction == .incoming ? "Incoming call" : "Ringing…"
         case .connecting: return active.direction == .incoming ? "Connecting…" : "Calling…"
@@ -358,15 +444,16 @@ struct CallBar: View {
         if let a = calls.active {
             Button { calls.showScreen = true } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "phone.fill").font(.system(size: 12, weight: .bold))
-                    Text(a.name).font(.metaMedium).lineLimit(1)
+                    Image(systemName: a.listening ? "headphones" : "phone.fill").font(.system(size: 12, weight: .bold))
+                    Text(a.listening ? "Sitting in · \(a.name.split(separator: " ").first.map(String.init) ?? a.name)" : a.name)
+                        .font(.metaMedium).lineLimit(1)
                     CallClock(active: a)
                     Spacer()
-                    Text("Return to call").font(.metaMedium)
+                    Text(a.listening ? "Return" : "Return to call").font(.metaMedium)
                 }
-                .foregroundStyle(Color.black)
+                .foregroundStyle(a.listening ? Color.white : Color.black)
                 .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Theme.green)
+                .background(a.listening ? Theme.violet : Theme.green)
                 // The same Orbit as the call screen, so it is easy to find.
                 .overlay { OrbitBar(live: a.phase == .connected) }
             }

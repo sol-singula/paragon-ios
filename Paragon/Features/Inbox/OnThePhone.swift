@@ -30,6 +30,11 @@ struct OnThePhoneStrip: View {
 
 struct OnThePhoneChip: View {
     let member: TeamMember
+    @Environment(Session.self) private var session
+    @Environment(CallManager.self) private var calls
+
+    /// Founders and managers may sit in (the server refuses anyone else).
+    private var canListen: Bool { ["owner", "manager"].contains(session.me?.role ?? "") }
 
     private var first: String { member.name.split(separator: " ").first.map(String.init) ?? member.name }
 
@@ -53,7 +58,24 @@ struct OnThePhoneChip: View {
         .background(Capsule().fill(Theme.panel))
         .overlay(Capsule().strokeBorder(Color(hex: 0xE5484D).opacity(0.35)))
 
-        if let p = member.callPersonId, !p.isEmpty {
+        if canListen {
+            // The desktop's menu on a teammate on the phone (owner, 2026-12-08: "we cant listen in
+            // on calls on mobile.. fix that"): open the call's conversation, or sit in on it.
+            Menu {
+                if let p = member.callPersonId, !p.isEmpty {
+                    Button { Router.shared.open(.person(personId: p, threadId: nil)) } label: {
+                        Label(member.callWith.map { "Open the call with \($0)" } ?? "Open the call", systemImage: "tray")
+                    }
+                }
+                Button { calls.listen(member: member.id, name: member.name) } label: {
+                    Label("Sit in on the call", systemImage: "headphones")
+                }
+                .disabled(calls.active != nil)
+            } label: { chip }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(member.name) is on a call\(member.callWith.map { " with \($0)" } ?? "")")
+            .accessibilityHint("Open the call or sit in on it")
+        } else if let p = member.callPersonId, !p.isEmpty {
             Button { Router.shared.open(.person(personId: p, threadId: nil)) } label: { chip }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(member.name) is on a call\(member.callWith.map { " with \($0)" } ?? ""). Open the conversation.")

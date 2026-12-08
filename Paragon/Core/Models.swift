@@ -514,6 +514,8 @@ struct CallPerson: Decodable, Hashable, Identifiable {
     var on: Bool { status != "left" && status != "no answer" }
 }
 struct CallPeople: Decodable { let conference: Bool?; let people: [CallPerson]? }
+/// paragon-voice `control` `listen`: the teammate's call to join, its conversation, their name.
+struct ListenStart: Decodable { let parent: String; let threadId: String?; let teammate: String? }
 /// Who a call may go to (paragon_call_targets): the transfer and Add lists.
 struct CallTarget: Decodable, Hashable, Identifiable { let id: String; let name: String; let role: String?; let busy: Bool? }
 

@@ -393,7 +393,7 @@ given to someone else still do (`clear`). The desktop matches (`actedOn`).
   of Urgent and its count while the call lasts (the desktop's `isWaiting`); Recent still shows it.
 - **Conversation**: "Ryan is on the phone with them · 4:07" under the name while someone else is on
   with them; Call carries a phone and the first press reads "Call anyway?" (6 s), the second calls.
-- No sitting in or listening on iPhone; no server change.
+- No server change. (Sitting in came to iPhone in build 48.)
 
 ## Build 29, 2026-11-23: Microphone & speaker (owner)
 
@@ -494,3 +494,17 @@ small violet link now, not a button.
 text tappable (cyan, underlined), the desktop's `lib/linkify.tsx` rule, in their texts and ours (sending ones too). A
 text that came in on another line than the conversation's (`TimelineEvent.via`, from `paragon_person`: an old Solara
 customer texting the 877) reads "9:14 am · via Toll free" under it.
+
+## Build 48, 2026-12-08: sit in on a teammate's call (owner: "it seems we cant listen in on calls on mobile.. fix that")
+
+Build 47's links never got their own number (project.yml stayed at 46), so they ship in 48 too. Founders and managers
+get the desktop's **Sit in on the call** (listen only): the On the phone strip's chip is a menu for them (Open the call
+with …, Sit in on the call), and so is a teammate on a call in Team's faces (their personal line, Open the call, Sit
+in). `CallManager.listen(member:name:)` asks paragon-voice `control` `listen` (`API.callListen`, `{parent, thread_id,
+teammate}`; the server moves their call into its conference without a sound and refuses anyone but a founder or
+manager), then places a CallKit outgoing call ("Sitting in · Ryan", no DTMF, hold or grouping, not in Recents) that
+connects with `params = ["listen": parent]` and nothing else, muted; the server's TwiML joins the conference muted too,
+so nothing said here can reach the call. CallKit's unmute and keypad are refused for it; no ringback, no people poll,
+no after-call bar. `Active.listening` shows `ListenScreen`: violet, "Sitting in", "<teammate> with <customer>", the
+clock, the job, Speaker and **Stop listening** (`end()`, this leg only); the tucked bar is violet "Sitting in · Ryan".
+Their call ending ends it ("Ryan's call ended").

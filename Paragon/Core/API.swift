@@ -516,6 +516,12 @@ enum API {
         _ = try await function("paragon-voice", query: ["op": "control"], body: ["action": "transfer", "parent": parent, "to": to], as: Ok.self)
     }
 
+    /// Sit in on a teammate's call (founders and managers): the server moves it into its
+    /// conference quietly and answers with its sid, which the app then joins with `listen`.
+    static func callListen(member: String) async throws -> ListenStart {
+        try await function("paragon-voice", query: ["op": "control"], body: ["action": "listen", "member": member], as: ListenStart.self)
+    }
+
     /// More than two on a call: who is on it, add someone (a teammate's id or
     /// a number), take someone off. The server makes it a conference.
     static func callPeople(parent: String) async throws -> CallPeople {
