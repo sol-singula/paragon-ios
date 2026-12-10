@@ -71,9 +71,9 @@ struct AtlasEventCard: View {
 
     private func field(_ k: String, _ v: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(k).foregroundStyle(Theme.muted).frame(width: 118, alignment: .leading)
+            Text(k).foregroundStyle(Theme.muted).frame(width: 132, alignment: .leading)
             v.foregroundColor(Theme.text).monospacedDigit()
-        }.font(.system(size: 14))
+        }.font(.ui)
     }
 
     private func footnote(_ b: TeamEvent.Board) -> String {
@@ -110,7 +110,7 @@ struct AtlasEventCard: View {
         let mostCalls = rows.map(\.calls).max() ?? 0, mostTexts = rows.map(\.texts).max() ?? 0, mostAppts = rows.map(\.appts).max() ?? 0
         return bar(Self.violet) {
             HStack(spacing: 10) {
-                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.system(size: 14, weight: .semibold)).foregroundStyle(Self.violet)
+                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.ui.weight(.semibold)).foregroundStyle(Self.violet)
                 ForEach(tabs, id: \.self) { t in
                     Button { tab = t } label: {
                         Text(["Day", "Week", "Month"][t]).font(.system(size: 12, weight: .medium))
@@ -137,7 +137,7 @@ struct AtlasEventCard: View {
                       Text("\(p.label ?? ""): \(money(p.sold)) · \(p.signed) signed · \(p.appts) appts · \(p.calls) calls · \(p.texts) texts").foregroundColor(Theme.muted))
             }
             if !rows.isEmpty {
-                Text("Leaderboard").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text).padding(.top, 8)
+                Text("Leaderboard").font(.ui.weight(.semibold)).foregroundStyle(Theme.text).padding(.top, 8)
                 ScrollView(.horizontal, showsIndicators: false) {
                     Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 6) {
                         GridRow {
@@ -158,7 +158,7 @@ struct AtlasEventCard: View {
                                 Text(talk(r.talkMin)).foregroundStyle(Theme.secondary)
                                 badge("\(r.texts)", r.texts > 0 && r.texts == mostTexts ? "💬" : nil)
                                 if b.prev != nil { delta(r.calls + r.texts, (r.prev?.calls ?? 0) + (r.prev?.texts ?? 0), lead: false) }
-                            }.font(.system(size: 14)).monospacedDigit()
+                            }.font(.ui).monospacedDigit()
                         }
                     }
                 }
