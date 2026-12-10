@@ -7,6 +7,8 @@ struct Face: View {
     var size: CGFloat = 28
 
     var body: some View {
+        // A picture changed since this one was loaded wins at once (Avatars).
+        let url = Avatars.shared.live(self.url)
         if let s = url, !s.isEmpty, let u = URL(string: s) {
             AsyncImage(url: u) { phase in
                 switch phase {
@@ -104,7 +106,7 @@ struct MemberFace: View {
                 .frame(width: size, height: size)
                 .background(Circle().fill(Theme.violet.opacity(0.15)))
         } else {
-            Face(name: name, url: url ?? team.byId[id]?.photoUrl, size: size)
+            Face(name: name, url: Avatars.shared.live(url ?? team.byId[id]?.photoUrl, memberId: id), size: size)
                 .presence(onCall: showPresence && team.byId[id]?.onCall == true,
                           online: showPresence && presence.online.contains(id), size: size, ring: ring)
         }
