@@ -361,18 +361,24 @@ struct PromiseSheet: View {
         }
         do {
             let cs = try await API.promiseChoices(thread: target.threadId, owner: ownerArg, promise: promiseId)
-            choices = cs
+            // "Now" first, as on the desktop (founder, 2026-11-11; owner, 2026-12-10): due the moment it is saved.
+            choices = cs.isEmpty ? cs : [Self.nowChoice] + cs
             choicesFailed = cs.isEmpty
-            if let c = choice, let same = cs.first(where: { $0.hint == c.hint }) { pick(same, byHand: false) }
+            if let c = choice, let same = (choices ?? []).first(where: { $0.hint == c.hint }) { pick(same, byHand: false) }
             else if isAdd && !picked, let first = cs.first { pick(first, byHand: false) }
         } catch {
             if !Task.isCancelled { choicesFailed = true }
         }
     }
 
+    /// "Now": local, never sent as a hint; saved as the time Save is tapped.
+    private static let nowChoice = PromiseChoice(hint: "local:now", label: "Now", group: "today", exact: true,
+                                                 dueAt: nil, when: "Now", why: nil, key: nil)
+
     private func pick(_ c: PromiseChoice, byHand: Bool = true) {
         choice = c
         vague = nil
+        if c.hint == Self.nowChoice.hint { due = Date() }
         if let d = Stamp.date(c.dueAt) { due = d }
         if byHand { picked = true }
     }
@@ -443,7 +449,7 @@ struct PromiseSheet: View {
     private struct Chip: Identifiable { let id: String; let label: String; let date: Date }
 
     private var chips: [Chip] {
-        var out = [Chip(id: "1h", label: "In 1 hour", date: Self.inAnHour())]
+        var out = [Chip(id: "now", label: "Now", date: Date()), Chip(id: "1h", label: "In 1 hour", date: Self.inAnHour())]
         let cal = Calendar.current, now = Date()
         if let four = cal.date(bySettingHour: 16, minute: 0, second: 0, of: now), four > now.addingTimeInterval(10 * 60) {
             out.append(Chip(id: "4pm", label: "4 PM today", date: four))
@@ -621,10 +627,12 @@ struct PromiseSheet: View {
         error = nil
         let chosen = people.first { $0.id == owner }
         let toOther = chosen != nil && chosen?.isMe != true
-        let text = trimmed, due = due, vague = vague, slotLabel = slot?.label, onSaved = onSaved, target = target
+        // Now is the moment Save is tapped (its chip was stamped when it was picked).
+        let nowPicked = !choicesFailed && choice?.hint == Self.nowChoice.hint
+        let text = trimmed, due = nowPicked ? Date() : due, vague = vague, slotLabel = slot?.label, onSaved = onSaved, target = target
         // A quick WHEN the server listed: saved by its hint, so Atlas places a
-        // vague one and an exact one is exactly that time.
-        let quick = choicesFailed ? nil : choice
+        // vague one and an exact one is exactly that time. Now is saved as a time.
+        let quick = choicesFailed || nowPicked ? nil : choice
         let work: () async throws -> Void
         switch target.mode {
         case .add:
