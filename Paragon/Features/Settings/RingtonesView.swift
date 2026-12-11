@@ -66,6 +66,7 @@ struct RingtonesView: View {
     @State private var chosen = Ringtones.chosen
     @State private var player: AVAudioPlayer?
     @State private var playing: String?
+    @State private var hangup = Hangups.chosen
 
     var body: some View {
         List {
@@ -104,12 +105,65 @@ struct RingtonesView: View {
                     .font(.meta).foregroundStyle(Theme.muted)
             }
             .listRowBackground(Theme.card)
+
+            Section(label: "Hang-up sound") {
+                if hangup.hasPrefix("mine:") {
+                    hangupRow(id: hangup, name: Hangups.mineName ?? "Your clip", feel: "Your clip, uploaded on the computer")
+                }
+                ForEach(Hangups.all) { h in hangupRow(id: h.id, name: h.name, feel: h.feel) }
+            } footer: {
+                Text("Plays once when a call ends. To use your own clip (5 seconds at most), upload it in Paragon on the computer: Ringtone, Hang-up sound.")
+                    .font(.meta).foregroundStyle(Theme.muted)
+            }
+            .listRowBackground(Theme.card)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
         .navigationTitle("Ringtone")
-        .task { await Ringtones.sync(); chosen = Ringtones.chosen }
+        .task { await Ringtones.sync(); chosen = Ringtones.chosen; await Hangups.sync(); hangup = Hangups.chosen }
         .onDisappear { player?.stop() }
+    }
+
+    private func hangupRow(id: String, name: String, feel: String) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                hangup = id
+                Task { await Hangups.choose(id) }
+                previewHangup(id, force: true)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: hangup == id ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(hangup == id ? Theme.teal : Theme.muted)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(.ui).foregroundStyle(Theme.text)
+                        Text(feel).font(.meta).foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button { previewHangup(id) } label: {
+                Image(systemName: playing == "h:" + id ? "stop.circle" : "play.circle")
+                    .font(.title3).foregroundStyle(Theme.cyan)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func previewHangup(_ id: String, force: Bool = false) {
+        player?.stop()
+        let key = "h:" + id
+        if playing == key && !force { playing = nil; return }
+        guard let url = Hangups.url(id) else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        player = try? AVAudioPlayer(contentsOf: url)
+        player?.play()
+        playing = key
+        let len = min(player?.duration ?? 2, Hangups.maxSeconds)
+        DispatchQueue.main.asyncAfter(deadline: .now() + len) {
+            if playing == key { playing = nil; player?.stop() }
+        }
     }
 
     private func pick(_ id: String) {

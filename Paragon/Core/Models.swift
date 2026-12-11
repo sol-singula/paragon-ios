@@ -239,6 +239,9 @@ struct UiPrefs: Codable, Hashable {
     var inbox: Inbox?
     /// The account's ringtone (desktop and iPhone): a built-in id or "mine:<id>" (a desktop upload).
     var ringtone: String?
+    /// The account's hang-up sound: a built-in id, or "mine:<storage path>" (a clip uploaded on the desktop).
+    var hangup: String?
+    var hangupName: String?
 }
 
 /// Where Atlas puts a vague WHEN: "Tue 1:00 pm" and why. Also what

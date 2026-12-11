@@ -187,7 +187,7 @@ final class CallManager: NSObject {
         let p = CXProvider(configuration: config)
         p.setDelegate(self, queue: nil)
         provider = p
-        Task { @MainActor in await Ringtones.sync() }
+        Task { @MainActor in await Ringtones.sync(); await Hangups.sync() }
 
         let r = PKPushRegistry(queue: .main)
         r.delegate = self
@@ -447,6 +447,8 @@ final class CallManager: NSObject {
     }
 
     private func cleanup(_ uuid: UUID) {
+        // The hang-up sound (owner, 2026-12-11): once, when a call that was up (or our call out while it rang) ends.
+        let wasUp = active.map { $0.uuid == uuid && !$0.listening && ($0.connectedAt != nil || outgoingThread[uuid] != nil) } ?? false
         if active?.uuid == uuid { stopRingback() }
         if let a = active, a.uuid == uuid, a.connectedAt != nil, !a.thread.isEmpty, !a.listening {
             let e = Ended(thread: a.thread, name: a.name, at: Date())
@@ -474,6 +476,12 @@ final class CallManager: NSObject {
         }
         if calls.isEmpty {
             audioDevice.block = { DefaultAudioDevice.DefaultAVAudioSessionConfigurationBlock(); AudioPrefs.applyInput() }
+        }
+        if wasUp && calls.isEmpty {
+            // A moment after CallKit lets go of the audio.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                if self?.calls.isEmpty ?? true { Hangups.play() }
+            }
         }
     }
 
