@@ -508,3 +508,9 @@ so nothing said here can reach the call. CallKit's unmute and keypad are refused
 no after-call bar. `Active.listening` shows `ListenScreen`: violet, "Sitting in", "<teammate> with <customer>", the
 clock, the job, Speaker and **Stop listening** (`end()`, this leg only); the tucked bar is violet "Sitting in · Ryan".
 Their call ending ends it ("Ryan's call ended").
+
+## Build 52, 2026-12-11: the end of day leaderboard shows everyone with a number (owner)
+
+"make sure our end-of-day report has everyone that made a sale ... or that has statistics": a row shows when any of sold,
+signed, appointments, calls, talk time or texts is above zero (it needed calls or texts, so Troy's two sales on Dec 10 were
+left off). paragon.team_board now returns those rows, sellers who are not Paragon members included.

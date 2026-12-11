@@ -106,7 +106,8 @@ struct AtlasEventCard: View {
     }
 
     private func scoreboard(_ b: TeamEvent.Board) -> some View {
-        let rows = b.rows.filter { $0.calls + $0.texts > 0 }
+        // Everyone with a number: a sale, a signing, an appointment, a call, talk time or a text (owner, 2026-12-11).
+        let rows = b.rows.filter { $0.sold > 0 || $0.signed > 0 || $0.appts > 0 || $0.calls > 0 || $0.talkMin > 0 || $0.texts > 0 }
         let mostCalls = rows.map(\.calls).max() ?? 0, mostTexts = rows.map(\.texts).max() ?? 0, mostAppts = rows.map(\.appts).max() ?? 0
         return bar(Self.violet) {
             HStack(spacing: 10) {
