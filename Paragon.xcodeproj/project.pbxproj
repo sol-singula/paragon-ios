@@ -19,6 +19,7 @@
 		132382C6904C555AC128E180 /* DeviceKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B5CB9EFCEB0CB2E98E64080 /* DeviceKey.swift */; };
 		13284EAFEE090D6C314E4095 /* ringtone-halo.caf in Resources */ = {isa = PBXBuildFile; fileRef = 60572BD9400E61996FDCC56A /* ringtone-halo.caf */; };
 		163777340452D02C27B7BCE9 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC33203CA6ABF49F46B6E591 /* Router.swift */; };
+		16AFE0244999B80ABB7C1556 /* hangup-warm-fade-short.caf in Resources */ = {isa = PBXBuildFile; fileRef = 234308B0E2BB7D856477C2E1 /* hangup-warm-fade-short.caf */; };
 		184C7726C4A0AF6E6D0375C4 /* FeedBand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CB6E37F0CEF7FF191C87DC /* FeedBand.swift */; };
 		189B4ABECE1E5649A8E149A7 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5365F897E8EDAE5FC80D97F2 /* Theme.swift */; };
 		18F4084FAE757F7E981C1349 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8E38F05CF04A30A5C5753 /* Dictation.swift */; };
@@ -43,12 +44,15 @@
 		4E82E6ECAA06547CD6FE9ED0 /* ringtone-hearth.caf in Resources */ = {isa = PBXBuildFile; fileRef = CAB6015B40E1A1007F81CD1C /* ringtone-hearth.caf */; };
 		50A6F05F8664F68CA8360510 /* CallManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 490F70D3F940347485A6CE92 /* CallManager.swift */; };
 		53F6433CA85E34228F35A1CF /* PushManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6864F9B471EC96A354A53915 /* PushManager.swift */; };
+		54FC796D54DB543FEA4A0BD5 /* hangup-open-fifth.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9851579E5053BD76D229EB63 /* hangup-open-fifth.caf */; };
 		57D20885769726B4ACB59462 /* ringtone-still-water.caf in Resources */ = {isa = PBXBuildFile; fileRef = 8F139DF278886A2AE62A0744 /* ringtone-still-water.caf */; };
+		5E38A8C1A1A121B1E31E2A86 /* hangup-soft-seventh.caf in Resources */ = {isa = PBXBuildFile; fileRef = 10C4BAD294454BADE3059830 /* hangup-soft-seventh.caf */; };
 		5E4AD1D976F17A6BC394F6CB /* AtlasConversationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF31360B881B60620D9B230 /* AtlasConversationsView.swift */; };
 		5F4298DD9F6C4CB3527EAF51 /* ringtone-ember.caf in Resources */ = {isa = PBXBuildFile; fileRef = BF1B433B4634E9247B7947BF /* ringtone-ember.caf */; };
 		644C958A201ADB306EABC78E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34226B3711E1E9D8C413D6D8 /* AppDelegate.swift */; };
 		6495C707FC76307A0175E5A7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B901470181B630BFD257C0AB /* SettingsView.swift */; };
 		653A35F37A4A993E356BDFAE /* ringtone-velvet.caf in Resources */ = {isa = PBXBuildFile; fileRef = FFD67F897213837F00F92821 /* ringtone-velvet.caf */; };
+		6A05798FE0C3AA1EFDD060FB /* hangup-low-warm-fade.caf in Resources */ = {isa = PBXBuildFile; fileRef = 5DCF071A7F1D7B91BC4B342C /* hangup-low-warm-fade.caf */; };
 		729CBEFA52FD43A5739B0765 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D1915B383F0486B0556152 /* Outbox.swift */; };
 		72D198FDF9CCF0D7382E7207 /* PersonTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386E0F473B7D7AE55DC2693A /* PersonTools.swift */; };
 		79A241814F70D685F0B9B152 /* ringtone-tide.caf in Resources */ = {isa = PBXBuildFile; fileRef = 476CC105EC037FFFC95C938A /* ringtone-tide.caf */; };
@@ -63,12 +67,15 @@
 		8E33D6076AAF0B2E085920F7 /* ringtone-lumen.caf in Resources */ = {isa = PBXBuildFile; fileRef = BD7B2C8CE05A046A37446B6F /* ringtone-lumen.caf */; };
 		8E39E3DEF5E4C97BBEAB68A8 /* Presence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B083394A6A4A5A74F03710 /* Presence.swift */; };
 		9104E3876BCBCFB2815DD6EF /* TeamComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F49338858521F025132FABB /* TeamComposer.swift */; };
+		927037BAC541142B9459F89C /* hangup-rolled-fade.caf in Resources */ = {isa = PBXBuildFile; fileRef = 78A1F8B79E852DA98D8EA026 /* hangup-rolled-fade.caf */; };
 		96F933B72200E7530442CD50 /* ringtone-breeze.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3D902DDA657EF0F8F71BBDE7 /* ringtone-breeze.caf */; };
 		97D9C2FFD68A1C033F8D5B06 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F31BAA0F9BD5C20CAD92BF /* Storage.swift */; };
 		9A0F82C7EFCCDFF6D8298832 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F13EAD0E23CC6F12EE5F121 /* AppConfig.swift */; };
 		9C0C8A256DBC6A8A98273544 /* TeamBell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17DE6809FADC88837910EC0 /* TeamBell.swift */; };
+		9CB4AD2B4E0CA1C5A9E89834 /* hangup-felt-keys.caf in Resources */ = {isa = PBXBuildFile; fileRef = 771D297B0BF3FACE84E17364 /* hangup-felt-keys.caf */; };
 		9EDDB15FB858C7822E8AA2F9 /* CallScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34909A603EEA24631BDE1E52 /* CallScreen.swift */; };
 		A02E970E093BD8528FDF76F6 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333DD5D9632078211CA6CBF3 /* RemoteImage.swift */; };
+		A66A9B1DAB9DABC66C83570B /* Hangups.swift in Sources */ = {isa = PBXBuildFile; fileRef = B492183FB0FC0F72EAFCDC21 /* Hangups.swift */; };
 		A8ABB55652D5235046C4C245 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E63BDE30AE4FD0C8423FB09 /* SignInView.swift */; };
 		AAF6E876BD491695D755FE66 /* IntakeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD205201A96367CA411F889F /* IntakeCard.swift */; };
 		AB1028A529E651A662EBB124 /* InboxModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB0A146F4C8DC266B99D9A4 /* InboxModel.swift */; };
@@ -82,6 +89,8 @@
 		C3C595AE1EB03F59EF1C8B25 /* AudioTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72165AF360AB617C01721FE5 /* AudioTestView.swift */; };
 		CA4417210661B52D92B1A27F /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20144B329707F8307DAAA282 /* API.swift */; };
 		CDA376FE842D089D31702075 /* InboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6035F3E49FE86048CAD2C599 /* InboxView.swift */; };
+		CE40495766ABFF09C930412F /* hangup-warm-fade.caf in Resources */ = {isa = PBXBuildFile; fileRef = 25201DC85ABA54A5BBA08E4E /* hangup-warm-fade.caf */; };
+		CEEFBD7B1F53CAA3DAAFC8CF /* hangup-sinking-fade.caf in Resources */ = {isa = PBXBuildFile; fileRef = F13E65A82818122F9343580D /* hangup-sinking-fade.caf */; };
 		D07C4C9E38A887285506E3E8 /* TeamModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31BEE53F07A627F628236287 /* TeamModel.swift */; };
 		D27A9A23666ACE52AAC4C7DA /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1D2CECDBCEFAA975602601 /* NotificationsView.swift */; };
 		D681B194A9EB0B03661C762F /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DFAC2046693956AFC3F5427 /* Face.swift */; };
@@ -89,6 +98,8 @@
 		D7C13E41F62CD97D9E4CE17C /* CostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF93659363F43D9F38EA81F /* CostsView.swift */; };
 		E082D9638A2E7BA0C11FF703 /* BranchMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E6AEA6FA8F40E3B148413F /* BranchMember.swift */; };
 		E1A5AE1204FBDDA84D6CB867 /* LinePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E78795BAA9AF32A2FD833812 /* LinePicker.swift */; };
+		E5749A318F6F326C5FD3017F /* hangup-warm-hum.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9A01D743E22BAC25765FE971 /* hangup-warm-hum.caf */; };
+		E7145DB63C4EE46A023764A7 /* hangup-warm-step-down.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7D1D451D5630DF2447092F08 /* hangup-warm-step-down.caf */; };
 		EAB2D3845596EB48A780C385 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1739E30D8C200ECEC6A334BF /* Assets.xcassets */; };
 		EEAAC2BF074C7DB6DB165F66 /* Renames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C33CA4E9E51345423FCA975 /* Renames.swift */; };
 		EF026B78E9F95A4CF2AC82A4 /* OnThePhone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A0481D7CC270629B07AF7D /* OnThePhone.swift */; };
@@ -105,6 +116,7 @@
 		07E6AEA6FA8F40E3B148413F /* BranchMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchMember.swift; sourceTree = "<group>"; };
 		0B91C632481AEE67FEAF19CB /* MissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionsView.swift; sourceTree = "<group>"; };
 		0C33CA4E9E51345423FCA975 /* Renames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renames.swift; sourceTree = "<group>"; };
+		10C4BAD294454BADE3059830 /* hangup-soft-seventh.caf */ = {isa = PBXFileReference; path = "hangup-soft-seventh.caf"; sourceTree = "<group>"; };
 		1111AC1D38C9D489F3F967BC /* BranchMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchMark.swift; sourceTree = "<group>"; };
 		1739E30D8C200ECEC6A334BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1948F57C2B6673ACAA4E203E /* Paragon.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Paragon.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -114,7 +126,9 @@
 		1FB502C63E17FFF0977FB0C2 /* AtlasEventCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasEventCard.swift; sourceTree = "<group>"; };
 		1FF31360B881B60620D9B230 /* AtlasConversationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasConversationsView.swift; sourceTree = "<group>"; };
 		20144B329707F8307DAAA282 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		234308B0E2BB7D856477C2E1 /* hangup-warm-fade-short.caf */ = {isa = PBXFileReference; path = "hangup-warm-fade-short.caf"; sourceTree = "<group>"; };
 		24B083394A6A4A5A74F03710 /* Presence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presence.swift; sourceTree = "<group>"; };
+		25201DC85ABA54A5BBA08E4E /* hangup-warm-fade.caf */ = {isa = PBXFileReference; path = "hangup-warm-fade.caf"; sourceTree = "<group>"; };
 		2AD98B4B8451F4AB768A5FD5 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
 		2EEB6C583CDEFCABC0AE23A6 /* Avatars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Avatars.swift; sourceTree = "<group>"; };
 		2F7E2269DD6A673CFBC56F24 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -139,6 +153,7 @@
 		51A0481D7CC270629B07AF7D /* OnThePhone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnThePhone.swift; sourceTree = "<group>"; };
 		5365F897E8EDAE5FC80D97F2 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		5B5CB9EFCEB0CB2E98E64080 /* DeviceKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKey.swift; sourceTree = "<group>"; };
+		5DCF071A7F1D7B91BC4B342C /* hangup-low-warm-fade.caf */ = {isa = PBXFileReference; path = "hangup-low-warm-fade.caf"; sourceTree = "<group>"; };
 		5E63BDE30AE4FD0C8423FB09 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		6035F3E49FE86048CAD2C599 /* InboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxView.swift; sourceTree = "<group>"; };
 		60572BD9400E61996FDCC56A /* ringtone-halo.caf */ = {isa = PBXFileReference; path = "ringtone-halo.caf"; sourceTree = "<group>"; };
@@ -150,9 +165,12 @@
 		72165AF360AB617C01721FE5 /* AudioTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTestView.swift; sourceTree = "<group>"; };
 		7276CD9082C2F3BEE56C13BC /* PushKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PushKit.framework; path = System/Library/Frameworks/PushKit.framework; sourceTree = SDKROOT; };
 		73E0C1EA5F14B7E8521F6B77 /* ringtone-orbit.caf */ = {isa = PBXFileReference; path = "ringtone-orbit.caf"; sourceTree = "<group>"; };
+		771D297B0BF3FACE84E17364 /* hangup-felt-keys.caf */ = {isa = PBXFileReference; path = "hangup-felt-keys.caf"; sourceTree = "<group>"; };
+		78A1F8B79E852DA98D8EA026 /* hangup-rolled-fade.caf */ = {isa = PBXFileReference; path = "hangup-rolled-fade.caf"; sourceTree = "<group>"; };
 		7A1E7E2FEBECA52D7136550E /* PersonalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalView.swift; sourceTree = "<group>"; };
 		7B1818ECA99D4E3358FD27AC /* ringtone-harbor.caf */ = {isa = PBXFileReference; path = "ringtone-harbor.caf"; sourceTree = "<group>"; };
 		7D05A98874508A410946739F /* ringtone-dewdrop.caf */ = {isa = PBXFileReference; path = "ringtone-dewdrop.caf"; sourceTree = "<group>"; };
+		7D1D451D5630DF2447092F08 /* hangup-warm-step-down.caf */ = {isa = PBXFileReference; path = "hangup-warm-step-down.caf"; sourceTree = "<group>"; };
 		8F139DF278886A2AE62A0744 /* ringtone-still-water.caf */ = {isa = PBXFileReference; path = "ringtone-still-water.caf"; sourceTree = "<group>"; };
 		905B790FB8665F87F692C24A /* ringtone-willow.caf */ = {isa = PBXFileReference; path = "ringtone-willow.caf"; sourceTree = "<group>"; };
 		9137BB5DD4441C4AE4874D1F /* SearchHitRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHitRow.swift; sourceTree = "<group>"; };
@@ -160,10 +178,13 @@
 		95C0B5F5F4D14525DD263769 /* NewMessageSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewMessageSheet.swift; sourceTree = "<group>"; };
 		96A698AD4E742B0E081A471D /* ringtone-low-classic.caf */ = {isa = PBXFileReference; path = "ringtone-low-classic.caf"; sourceTree = "<group>"; };
 		970D6E9A22AF8FEB274CBFBD /* TabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBar.swift; sourceTree = "<group>"; };
+		9851579E5053BD76D229EB63 /* hangup-open-fifth.caf */ = {isa = PBXFileReference; path = "hangup-open-fifth.caf"; sourceTree = "<group>"; };
+		9A01D743E22BAC25765FE971 /* hangup-warm-hum.caf */ = {isa = PBXFileReference; path = "hangup-warm-hum.caf"; sourceTree = "<group>"; };
 		9F13EAD0E23CC6F12EE5F121 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		9FFC785B54A7A3CC67AEEEF2 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A116009D8FF074AF1E4FCE3E /* TeamMessageRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamMessageRow.swift; sourceTree = "<group>"; };
 		A58B17D88C0E7D4AB45A5DD2 /* Supa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supa.swift; sourceTree = "<group>"; };
+		B492183FB0FC0F72EAFCDC21 /* Hangups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hangups.swift; sourceTree = "<group>"; };
 		B901470181B630BFD257C0AB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BC0C490D6EED268AC027A143 /* ringtone-meadow.caf */ = {isa = PBXFileReference; path = "ringtone-meadow.caf"; sourceTree = "<group>"; };
 		BD19F76BE94103DAE4A9C0E8 /* ringtone-copper.caf */ = {isa = PBXFileReference; path = "ringtone-copper.caf"; sourceTree = "<group>"; };
@@ -186,6 +207,7 @@
 		E17DE6809FADC88837910EC0 /* TeamBell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamBell.swift; sourceTree = "<group>"; };
 		E78795BAA9AF32A2FD833812 /* LinePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinePicker.swift; sourceTree = "<group>"; };
 		E985959092523BAB6488B5B0 /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
+		F13E65A82818122F9343580D /* hangup-sinking-fade.caf */ = {isa = PBXFileReference; path = "hangup-sinking-fade.caf"; sourceTree = "<group>"; };
 		F2AB82E9926EE5EE5FA4BE4A /* ringtone-linen.caf */ = {isa = PBXFileReference; path = "ringtone-linen.caf"; sourceTree = "<group>"; };
 		F79E3ED26B00A6706D54F3CC /* Timeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
 		FA5B1771D340E15C64FA9A10 /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
@@ -212,6 +234,16 @@
 		0ABA6952B143A1A630A268D3 /* Sounds */ = {
 			isa = PBXGroup;
 			children = (
+				771D297B0BF3FACE84E17364 /* hangup-felt-keys.caf */,
+				5DCF071A7F1D7B91BC4B342C /* hangup-low-warm-fade.caf */,
+				9851579E5053BD76D229EB63 /* hangup-open-fifth.caf */,
+				78A1F8B79E852DA98D8EA026 /* hangup-rolled-fade.caf */,
+				F13E65A82818122F9343580D /* hangup-sinking-fade.caf */,
+				10C4BAD294454BADE3059830 /* hangup-soft-seventh.caf */,
+				234308B0E2BB7D856477C2E1 /* hangup-warm-fade-short.caf */,
+				25201DC85ABA54A5BBA08E4E /* hangup-warm-fade.caf */,
+				9A01D743E22BAC25765FE971 /* hangup-warm-hum.caf */,
+				7D1D451D5630DF2447092F08 /* hangup-warm-step-down.caf */,
 				316EFFA4EEC076F5332AA9A5 /* ringback-pulse.caf */,
 				3D902DDA657EF0F8F71BBDE7 /* ringtone-breeze.caf */,
 				BD19F76BE94103DAE4A9C0E8 /* ringtone-copper.caf */,
@@ -406,6 +438,7 @@
 				1FF31360B881B60620D9B230 /* AtlasConversationsView.swift */,
 				72165AF360AB617C01721FE5 /* AudioTestView.swift */,
 				2FF93659363F43D9F38EA81F /* CostsView.swift */,
+				B492183FB0FC0F72EAFCDC21 /* Hangups.swift */,
 				0B91C632481AEE67FEAF19CB /* MissionsView.swift */,
 				CD1D2CECDBCEFAA975602601 /* NotificationsView.swift */,
 				1C651932D2B150B532C75B62 /* RingtonesView.swift */,
@@ -518,6 +551,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				EAB2D3845596EB48A780C385 /* Assets.xcassets in Resources */,
+				9CB4AD2B4E0CA1C5A9E89834 /* hangup-felt-keys.caf in Resources */,
+				6A05798FE0C3AA1EFDD060FB /* hangup-low-warm-fade.caf in Resources */,
+				54FC796D54DB543FEA4A0BD5 /* hangup-open-fifth.caf in Resources */,
+				927037BAC541142B9459F89C /* hangup-rolled-fade.caf in Resources */,
+				CEEFBD7B1F53CAA3DAAFC8CF /* hangup-sinking-fade.caf in Resources */,
+				5E38A8C1A1A121B1E31E2A86 /* hangup-soft-seventh.caf in Resources */,
+				16AFE0244999B80ABB7C1556 /* hangup-warm-fade-short.caf in Resources */,
+				CE40495766ABFF09C930412F /* hangup-warm-fade.caf in Resources */,
+				E5749A318F6F326C5FD3017F /* hangup-warm-hum.caf in Resources */,
+				E7145DB63C4EE46A023764A7 /* hangup-warm-step-down.caf in Resources */,
 				C17752ED671FD5864015656E /* ringback-pulse.caf in Resources */,
 				96F933B72200E7530442CD50 /* ringtone-breeze.caf in Resources */,
 				F63C4F2AE87F133CE3BE3C42 /* ringtone-copper.caf in Resources */,
@@ -576,6 +619,7 @@
 				D681B194A9EB0B03661C762F /* Face.swift in Sources */,
 				184C7726C4A0AF6E6D0375C4 /* FeedBand.swift in Sources */,
 				BE447ECA47FE07A95E6FAFB8 /* Gold.swift in Sources */,
+				A66A9B1DAB9DABC66C83570B /* Hangups.swift in Sources */,
 				AB1028A529E651A662EBB124 /* InboxModel.swift in Sources */,
 				CDA376FE842D089D31702075 /* InboxView.swift in Sources */,
 				AAF6E876BD491695D755FE66 /* IntakeCard.swift in Sources */,
@@ -628,7 +672,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 53;
+				CURRENT_PROJECT_VERSION = 54;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
@@ -710,7 +754,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 53;
+				CURRENT_PROJECT_VERSION = 54;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
