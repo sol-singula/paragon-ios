@@ -323,13 +323,14 @@ final class InboxModel {
                 out.append(SearchHit(id: pid, type: "conversation", name: found?.name ?? LinePick.format(digits),
                                      secondary: sub.isEmpty ? nil : sub, status: nil, statusColor: nil, brand: t?.brand))
             }
-            // Nobody has it: one row for the number itself, with Text and Call.
-            let client = rows.contains { $0.type == "lead" && ($0.score ?? 0) >= 100 }
+            // No conversation on exactly this number: one row for the number itself, with Text and Call, even when a
+            // client has it or a similar one (owner, 2026-12-11: Hanh's lead says 801 but her conversation is on 881;
+            // searching the 801 number only offered Hanh). The client still shows as its own result.
             // A branch member never texts or calls a number nobody has (founder, 2026-11-16),
             // unless they start as a brand (owner, 2026-11-25).
-            if !talked && !client && BranchMember.canStart {
+            if !talked && BranchMember.canStart {
                 out.insert(SearchHit(id: digits, type: "number", name: LinePick.format(digits),
-                                     secondary: found?.name.map { "\($0) · no conversation yet" } ?? "No conversation yet",
+                                     secondary: found?.name.map { "\($0) · no conversation on this number yet" } ?? "New number · no conversation yet",
                                      status: nil, statusColor: nil, brand: nil), at: 0)
             }
         }
