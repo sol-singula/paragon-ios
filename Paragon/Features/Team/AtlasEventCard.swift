@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Atlas's posts in team chat, as on the desktop. "Signed & filed" and "Viewed" are design D (owner, 2026-12-04): one
 /// line in a tinted swallowtail flag (label with its icon, then the details, truncating), with outlined buttons after
-/// it, and the tint drifting slowly ("Drift"; still for Reduce Motion). The 6 pm leaderboard keeps its accent bar with
+/// it, and the tint drifting slowly ("Drift"; still for Reduce Motion). The 5 pm leaderboard keeps its accent bar with
 /// Day / Week / Month, each against yesterday / last week / last month up to the same point (owner, 2026-12-05). Any
 /// other event type is not drawn here: the row shows the message body.
 struct AtlasEventCard: View {
@@ -305,7 +305,7 @@ struct AtlasPostsSheet: View {
     private static let items: [(key: String, label: String, sub: String)] = [
         ("signed", "Signed & filed", "A customer signs and the signed copy is filed on their record."),
         ("viewed", "Viewed", "A customer opens their proposal for the first time."),
-        ("scoreboard", "End of day leaderboard", "6 pm: sold, signed, new leads, appointments, calls and texts, and everyone’s numbers for the day, week and month, against yesterday, last week and last month."),
+        ("scoreboard", "End of day leaderboard", "5 pm: sold, signed, new leads, appointments, calls and texts, and everyone’s numbers for the day, week and month, against yesterday, last week and last month."),
     ]
 
     var body: some View {

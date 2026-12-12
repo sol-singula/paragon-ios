@@ -671,7 +671,7 @@ struct TeamMessage: Decodable, Hashable, Identifiable {
     let deleted: Bool?
     let replyTo: ReplyTo?
     let reactions: [Reaction]?
-    /// A card Atlas posted (Signed & filed, Viewed, the 6 pm leaderboard); body is its plain line.
+    /// A card Atlas posted (Signed & filed, Viewed, the 5 pm leaderboard); body is its plain line.
     let event: TeamEvent?
 
     var isDeleted: Bool { deleted == true }
