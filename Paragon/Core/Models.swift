@@ -362,6 +362,13 @@ struct PersonThread: Decodable, Hashable, Identifiable {
     let lastActivityAt: String?
 }
 
+struct TextFailure: Decodable, Hashable {
+    let code: String?
+    let fault: String     // "theirs" | "ours" | "unknown"
+    let reason: String
+    let fix: String?
+}
+
 struct TimelineEvent: Decodable, Hashable, Identifiable {
     let kind: String          // "text" | "call"
     let id: String
@@ -380,6 +387,8 @@ struct TimelineEvent: Decodable, Hashable, Identifiable {
     let voicemailUrl: String?
     let transcript: String?
     let summary: String?
+    /// Why a text of ours did not deliver, and whose side it is on (paragon.message_failure, owner 2026-12-14).
+    let failure: TextFailure?
 
     var isCall: Bool { kind == "call" }
     var mediaItems: [MediaItem] { media?.items ?? [] }

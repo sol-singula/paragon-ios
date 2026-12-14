@@ -206,7 +206,8 @@ struct TextBubble: View {
                     }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(bubble.fill(ours ? (atlas ? Theme.atlasBubble : Theme.outBubble) : Theme.inBubble))
+                .background(bubble.fill(failed ? Theme.rose.opacity(0.22) : ours ? (atlas ? Theme.atlasBubble : Theme.outBubble) : Theme.inBubble))
+                .overlay(bubble.stroke(failed ? Theme.rose.opacity(0.7) : Color.clear, lineWidth: 1))
                 .contentShape(bubble)
                 // Hold to react (founder, 2026-11-11: "react with emojis by holding down on a message on
                 // ios just like we can hover over a message on desktop"): the desktop's quick bar, over
@@ -240,9 +241,25 @@ struct TextBubble: View {
                 }
                 HStack(spacing: 4) {
                     if atlas { AtlasRing(size: 10) }
+                    if failed { FaultChip(fault: e.failure?.fault ?? "unknown") }
                     Text(meta).font(.system(size: 11)).foregroundStyle(failed ? Theme.rose : Theme.muted)
                 }
                 .padding(.horizontal, 2)
+                if failed {
+                    // Why it did not deliver and what to do (owner, 2026-12-14).
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(e.failure?.reason ?? "The carrier did not deliver it")
+                            .font(.system(size: 11)).foregroundStyle(Theme.text)
+                        if let fix = e.failure?.fix {
+                            Text(fix).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        }
+                        if let code = e.failure?.code {
+                            Text("Carrier error \(code)").font(.system(size: 10)).foregroundStyle(Theme.muted.opacity(0.8))
+                        }
+                    }
+                    .multilineTextAlignment(.trailing)
+                    .padding(.horizontal, 2)
+                }
             }
             if ours {
                 // What we sent: the sender's face beside it (Atlas's for Atlas).
@@ -273,7 +290,7 @@ struct TextBubble: View {
             : UnevenRoundedRectangle(topLeadingRadius: big, bottomLeadingRadius: big, bottomTrailingRadius: small, topTrailingRadius: big, style: .continuous)
     }
 
-    private var failed: Bool { ["failed", "undelivered"].contains(e.status ?? "") }
+    private var failed: Bool { !e.isIn && ["failed", "undelivered"].contains(e.status ?? "") }
 
     private var meta: String {
         // "9:14 am · Mason": the time, then who sent it.
@@ -286,6 +303,21 @@ struct TextBubble: View {
         if let via = e.via, !via.isEmpty { parts.append("via \(via)") }
         if failed { parts.append("Not delivered") }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// Whose side an undelivered text is on: amber "Their side" (their phone or number), rose "Our side" (our carrier,
+/// line or message), grey "Unknown".
+struct FaultChip: View {
+    let fault: String
+    var body: some View {
+        let (label, color): (String, Color) = fault == "theirs" ? ("THEIR SIDE", Theme.amber)
+            : fault == "ours" ? ("OUR SIDE", Theme.rose) : ("UNKNOWN", Theme.muted)
+        Text(label).font(.system(size: 9, weight: .bold)).tracking(0.4)
+            .foregroundStyle(color)
+            .padding(.horizontal, 5).padding(.vertical, 1.5)
+            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(color.opacity(0.4), lineWidth: 1))
     }
 }
 
