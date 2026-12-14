@@ -56,6 +56,7 @@
 		729CBEFA52FD43A5739B0765 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D1915B383F0486B0556152 /* Outbox.swift */; };
 		72D198FDF9CCF0D7382E7207 /* PersonTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386E0F473B7D7AE55DC2693A /* PersonTools.swift */; };
 		79A241814F70D685F0B9B152 /* ringtone-tide.caf in Resources */ = {isa = PBXBuildFile; fileRef = 476CC105EC037FFFC95C938A /* ringtone-tide.caf */; };
+		7B0B470376CE661148FBB90B /* TeamFaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6A73D30A51AE69C77E39DD /* TeamFaces.swift */; };
 		7BEB6BA2BA7726770DAE4E21 /* BranchMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1111AC1D38C9D489F3F967BC /* BranchMark.swift */; };
 		7E1A76B853569E06501D44E8 /* TwilioVoice in Frameworks */ = {isa = PBXBuildFile; productRef = D1DC09E0656E913B2245BE60 /* TwilioVoice */; };
 		833F4A12782D1879B1FA4727 /* SearchHitRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9137BB5DD4441C4AE4874D1F /* SearchHitRow.swift */; };
@@ -171,6 +172,7 @@
 		7B1818ECA99D4E3358FD27AC /* ringtone-harbor.caf */ = {isa = PBXFileReference; path = "ringtone-harbor.caf"; sourceTree = "<group>"; };
 		7D05A98874508A410946739F /* ringtone-dewdrop.caf */ = {isa = PBXFileReference; path = "ringtone-dewdrop.caf"; sourceTree = "<group>"; };
 		7D1D451D5630DF2447092F08 /* hangup-warm-step-down.caf */ = {isa = PBXFileReference; path = "hangup-warm-step-down.caf"; sourceTree = "<group>"; };
+		7D6A73D30A51AE69C77E39DD /* TeamFaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamFaces.swift; sourceTree = "<group>"; };
 		8F139DF278886A2AE62A0744 /* ringtone-still-water.caf */ = {isa = PBXFileReference; path = "ringtone-still-water.caf"; sourceTree = "<group>"; };
 		905B790FB8665F87F692C24A /* ringtone-willow.caf */ = {isa = PBXFileReference; path = "ringtone-willow.caf"; sourceTree = "<group>"; };
 		9137BB5DD4441C4AE4874D1F /* SearchHitRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchHitRow.swift; sourceTree = "<group>"; };
@@ -384,6 +386,7 @@
 				37074D96BBC1E48785B3BF52 /* Stamp.swift */,
 				61F31BAA0F9BD5C20CAD92BF /* Storage.swift */,
 				A58B17D88C0E7D4AB45A5DD2 /* Supa.swift */,
+				7D6A73D30A51AE69C77E39DD /* TeamFaces.swift */,
 				437CA729CA57DB43BBC1C522 /* Typing.swift */,
 			);
 			path = Core;
@@ -651,6 +654,7 @@
 				2C50D8CE9F0193E20BCBAC83 /* TabBar.swift in Sources */,
 				9C0C8A256DBC6A8A98273544 /* TeamBell.swift in Sources */,
 				9104E3876BCBCFB2815DD6EF /* TeamComposer.swift in Sources */,
+				7B0B470376CE661148FBB90B /* TeamFaces.swift in Sources */,
 				0A03A896C3C7B27842E1C3AC /* TeamMessageRow.swift in Sources */,
 				D07C4C9E38A887285506E3E8 /* TeamModel.swift in Sources */,
 				3F1D6FAA345E9379CBD29600 /* TeamView.swift in Sources */,
@@ -672,7 +676,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 56;
+				CURRENT_PROJECT_VERSION = 57;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
@@ -754,7 +758,7 @@
 				CODE_SIGN_ENTITLEMENTS = Paragon/Paragon.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 56;
+				CURRENT_PROJECT_VERSION = 57;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				INFOPLIST_FILE = Paragon/Info.plist;
