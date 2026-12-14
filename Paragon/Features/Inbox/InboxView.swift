@@ -506,7 +506,7 @@ struct QueueRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            BranchMark(brand: q.firstThread?.brand, size: 34)
+            PersonMark(personId: q.personId, name: q.name, brand: q.firstThread?.brand, size: 34)
                 // Atlas's prospecting conversation (tag 2, owner 2026-11-23): a violet ring on the face,
                 // Atlas's orbit on its corner.
                 .overlay {

@@ -202,6 +202,7 @@ struct ConversationView: View {
         let t = view?.threads.first { $0.id == view?.threadId }
         return ConversationHeader(
             brand: t?.brand,
+            personId: view?.person.id ?? personId,
             name: view.map { renames.shown($0.person.id, $0.person.name) } ?? " ",
             // The branch, not its state (founder, 2026-11-11): a branch texts from any state.
             // A branch member never sees a brand (founder, 2026-11-16): the city alone.
@@ -316,6 +317,8 @@ struct ConversationView: View {
 /// and on a personal line.
 struct ConversationHeader: View {
     var brand: String?
+    /// Whose conversation: their own solbuild picture shows when they have one (TeamFaces).
+    var personId: String? = nil
     /// Personal lines have no brand: their initials instead of a mark.
     var initialsOnly = false
     let name: String
@@ -389,7 +392,7 @@ struct ConversationHeader: View {
 
             if initialsOnly { Initials(name: name, size: 28) }
             else if threads.count > 1, let pickThread { BranchStackMenu(threads: threads, openId: openThread, pick: pickThread) }
-            else { BranchMark(brand: brand, size: 28) }
+            else { PersonMark(personId: personId, name: name, brand: brand, size: 28) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 if let subtitle, !subtitle.isEmpty {

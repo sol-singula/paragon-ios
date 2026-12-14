@@ -50,5 +50,6 @@ final class Avatars {
         if let m = r["member_id"]?.stringValue, !m.isEmpty { byMember[m] = .some(new) }
         if let old = r["old_url"]?.stringValue?.trimmingCharacters(in: .whitespaces), !old.isEmpty { byOldUrl[old] = .some(new) }
         Task { await TeamStore.shared.load() }
+        TeamFaces.shared.load(force: true)
     }
 }
