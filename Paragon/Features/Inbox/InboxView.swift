@@ -284,10 +284,10 @@ struct InboxView: View {
         } else {
             let known = Set(SearchHit.groups.map(\.type))
             ForEach(SearchHit.groups, id: \.type) { g in
-                let items = model.hits.filter { $0.type == g.type }
+                let items = model.hits.filter { $0.groupType == g.type }
                 if !items.isEmpty { resultSection(g.label, g.symbol, items) }
             }
-            let other = model.hits.filter { !known.contains($0.type) }
+            let other = model.hits.filter { !known.contains($0.groupType) }
             if !other.isEmpty { resultSection("Other", "circle.dashed", other) }
         }
     }
@@ -336,6 +336,7 @@ struct InboxView: View {
         }
         busyHit = h.key
         defer { busyHit = nil }
+        if h.type == "lead" { Task { await API.touchRecentLead(h.id) } }
         do {
             if let person = try await personFor(h) {
                 router.inboxPath.append(.person(personId: person, threadId: nil))

@@ -312,7 +312,17 @@ final class InboxModel {
         let rows = await Self.withTeam(siteRows)
         guard !Task.isCancelled, q == query else { return }
         let leadNames = Set(rows.filter { $0.type == "lead" }.map { $0.name.lowercased() })
-        var out: [SearchHit] = rows + Array(people.filter { !leadNames.contains($0.name.lowercased()) }.prefix(8))
+        // Contractors first (owner, 2026-12-15: "we should see contractors at the top first ... if i want to look up
+        // torin, i should see torin immediately after searching tor"): their own group above clients, names that start
+        // with what was typed first.
+        let ql = q.lowercased()
+        func starts(_ name: String) -> Int {
+            let n = name.lowercased()
+            return n.hasPrefix(ql) || n.split(whereSeparator: { $0 == " " || $0 == "(" }).contains { $0.hasPrefix(ql) } ? 0 : 1
+        }
+        let crew = Array(people.filter(\.crew).sorted { starts($0.name) < starts($1.name) }.prefix(8))
+        let others = Array(people.filter { !$0.crew && !leadNames.contains($0.name.lowercased()) }.prefix(8))
+        var out: [SearchHit] = crew + rows + others
         if let digits, found?.ours != true {
             let threads = found?.threads ?? []
             let talked = found?.personId != nil && !threads.isEmpty
@@ -398,8 +408,10 @@ final class InboxModel {
         return rows.map { m in
             let brand = m.firstThread?.brand
             let sub = [BranchMember.on ? nil : brand.map { Branch.of($0).name }, m.preview.map(Preview.line)].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
-            return SearchHit(id: m.personId, type: "conversation", name: m.name, secondary: sub.isEmpty ? nil : sub,
-                             status: nil, statusColor: nil, brand: brand)
+            var h = SearchHit(id: m.personId, type: "conversation", name: m.name, secondary: sub.isEmpty ? nil : sub,
+                              status: nil, statusColor: nil, brand: brand)
+            h.crew = m.contactType == "contractor" || m.contactType == "vendor"
+            return h
         }
     }
 
@@ -523,6 +535,11 @@ struct SearchHit: Hashable, Identifiable {
     var personId: String? = nil
     var phone: String? = nil
 
+    /// A contractor or vendor conversation: shown in Contractors, at the top.
+    var crew = false
+    /// Which group it shows in.
+    var groupType: String { crew ? "crew" : type }
+
     var key: String { "\(type)-\(id)" }
     /// Something we can text or call: a client, a conversation, a typed number, or a teammate we have a number for.
     var isPerson: Bool { type == "lead" || type == "conversation" || type == "number" || (type == "user" && (personId != nil || phone != nil)) }
@@ -531,10 +548,11 @@ struct SearchHit: Hashable, Identifiable {
     struct Group: Hashable { let type: String; let label: String; let symbol: String }
     static let groups: [Group] = [
         Group(type: "number", label: "Number", symbol: "phone"),
+        Group(type: "crew", label: "Contractors", symbol: "hammer"),
         Group(type: "lead", label: "Clients", symbol: "person"),
         Group(type: "conversation", label: "Conversations", symbol: "bubble.left"),
-        Group(type: "contractor", label: "Contractors", symbol: "hammer"),
-        Group(type: "business", label: "Businesses", symbol: "building.2"),
         Group(type: "user", label: "Team", symbol: "person.2"),
+        Group(type: "contractor", label: "Recruiting", symbol: "hammer"),
+        Group(type: "business", label: "Businesses", symbol: "building.2"),
     ]
 }

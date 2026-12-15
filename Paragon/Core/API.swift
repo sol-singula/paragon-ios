@@ -208,6 +208,12 @@ enum API {
         try await rpc("global_search", ["p_query": query, "p_limit": limit], as: [GlobalSearchRow]?.self) ?? []
     }
 
+    /// A client opened here goes to the top of the console's Recently viewed too (owner, 2026-12-15).
+    static func touchRecentLead(_ lead: String) async {
+        if Demo.on { return }
+        try? await call("recent_lead_touch", ["p_lead": lead, "p_source": "paragon"])
+    }
+
     /// The person a Nexus lead already is in Paragon, or nil.
     static func leadConversation(_ lead: String) async throws -> String? {
         try await rpc("paragon_lead_conversation", ["p_lead": lead], as: String?.self)
