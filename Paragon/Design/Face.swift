@@ -63,6 +63,9 @@ struct PhoneBadge: View {
 struct PresenceBadge: View {
     var onCall = false
     var online = false
+    /// available | away | dnd: amber for Away, red for Do not disturb and quiet hours (desktop parity, 2026-12-15).
+    var status: String? = nil
+    var label: String? = nil
     var size: CGFloat = 30
     var ring: Color = Theme.bg
 
@@ -71,18 +74,18 @@ struct PresenceBadge: View {
             PhoneBadge(size: max(12, size * 0.47), ring: ring)
         } else if online {
             let d = max(8, size * 0.33)
-            Circle().fill(Theme.green).frame(width: d, height: d)
+            Circle().fill(status == "dnd" ? Color(hex: 0xE5484D) : status == "away" ? Theme.amber : Theme.green).frame(width: d, height: d)
                 .overlay(Circle().strokeBorder(ring, lineWidth: 2).padding(-2))
-                .accessibilityLabel("Online")
+                .accessibilityLabel(label ?? (status == "dnd" ? "Do not disturb" : status == "away" ? "Away" : "Online"))
         }
     }
 }
 
 extension View {
     /// A face with its presence badge in the corner.
-    func presence(onCall: Bool, online: Bool, size: CGFloat, ring: Color = Theme.bg) -> some View {
+    func presence(onCall: Bool, online: Bool, size: CGFloat, ring: Color = Theme.bg, status: String? = nil, label: String? = nil) -> some View {
         overlay(alignment: .bottomTrailing) {
-            PresenceBadge(onCall: onCall, online: online, size: size, ring: ring).offset(x: 2, y: 2)
+            PresenceBadge(onCall: onCall, online: online, status: status, label: label, size: size, ring: ring).offset(x: 2, y: 2)
         }
     }
 }
@@ -108,7 +111,8 @@ struct MemberFace: View {
         } else {
             Face(name: name, url: Avatars.shared.live(url ?? team.byId[id]?.photoUrl, memberId: id), size: size)
                 .presence(onCall: showPresence && team.byId[id]?.onCall == true,
-                          online: showPresence && presence.online.contains(id), size: size, ring: ring)
+                          online: showPresence && presence.online.contains(id), size: size, ring: ring,
+                          status: team.byId[id]?.status, label: team.byId[id]?.statusLabel)
         }
     }
 }

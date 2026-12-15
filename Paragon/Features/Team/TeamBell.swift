@@ -96,7 +96,10 @@ struct DndSheet: View {
                     .listRowBackground(Theme.card)
 
                     Section {
-                        QuietHoursEditor(value: me.quiet, label: "My after hours") { q in set(["quiet": q?.json ?? NSNull()]) }
+                        QuietHoursEditor(value: me.quiet, label: "Quiet hours") { q in set(["quiet": q?.json ?? NSNull()]) }
+                    } footer: {
+                        // One quiet hours (owner, 2026-12-15): the same setting as Settings → Notifications.
+                        Text("The same quiet hours as Settings → Notifications. Your face shows the team a red circle while they are on.")
                     }
                     .listRowBackground(Theme.card)
 

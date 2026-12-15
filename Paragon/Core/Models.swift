@@ -573,6 +573,23 @@ struct TeamMember: Decodable, Hashable, Identifiable {
     /// Pinged in the last 90 s (paragon_presence_ping), so online even when
     /// Realtime dropped them.
     var online: Bool? = nil
+    /// available | away | dnd. Red (dnd) while an Available member is in their quiet hours or on Do Not Disturb
+    /// (owner, 2026-12-15); statusSet is what they chose, statusWhy why it is red ("quiet" / "dnd"), quietEnd "09:00".
+    var status: String? = nil
+    var statusSet: String? = nil
+    var statusWhy: String? = nil
+    var quietEnd: String? = nil
+
+    /// "Quiet hours until 9am", "Do not disturb", "Away", else nil.
+    var statusLabel: String? {
+        if status == "away" { return "Away" }
+        if statusWhy == "quiet" {
+            guard let e = quietEnd, e.count == 5, let h = Int(e.prefix(2)), let m = Int(e.suffix(2)) else { return "Quiet hours" }
+            return "Quiet hours until \((h + 11) % 12 + 1)\(m > 0 ? String(format: ":%02d", m) : "")\(h < 12 ? "am" : "pm")"
+        }
+        if status == "dnd" { return "Do not disturb" }
+        return nil
+    }
 }
 
 // MARK: Team chat (paragon_team_*)
