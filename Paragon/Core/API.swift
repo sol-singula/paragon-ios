@@ -522,6 +522,19 @@ enum API {
         _ = try await function("paragon-voice", query: ["op": "control"], body: ["action": "transfer", "parent": parent, "to": to], as: Ok.self)
     }
 
+    /// Hanging up ends the call at Twilio too (owner, 2026-12-17; the desktop's `api.voiceHangup`):
+    /// `paragon-call-hangup` ends my own call out by its sid, else my newest call out on the
+    /// conversation in the last 5 minutes. A conference or sit-in is left alone by the server.
+    static func callHangup(parent: String?, thread: String?) async throws {
+        if Demo.on { return }
+        struct Ok: Decodable { let ok: Bool?; let found: Bool? }
+        var b: [String: Any?] = [:]
+        if let parent, !parent.isEmpty { b["parent"] = parent }
+        if let thread, !thread.isEmpty { b["thread"] = thread }
+        guard !b.isEmpty else { return }
+        _ = try await function("paragon-call-hangup", body: b, as: Ok.self)
+    }
+
     /// Sit in on a teammate's call (founders and managers): the server moves it into its
     /// conference quietly and answers with its sid, which the app then joins with `listen`.
     static func callListen(member: String) async throws -> ListenStart {

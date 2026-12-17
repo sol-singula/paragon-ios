@@ -116,6 +116,9 @@ enum DueTime {
     private static let weekday: DateFormatter = { let f = DateFormatter(); f.dateFormat = "EEE"; return f }()
     private static let monthDay: DateFormatter = { let f = DateFormatter(); f.dateFormat = "MMM d"; return f }()
 
+    /// The clock time alone: "9:00 am".
+    static func clock(_ d: Date) -> String { time.string(from: d) }
+
     static func label(_ d: Date) -> String {
         let cal = Calendar.current
         if cal.isDateInToday(d) { return time.string(from: d) }
@@ -137,6 +140,114 @@ enum DueTime {
         guard let d = Stamp.date(s) else { return Theme.muted }
         if d <= Date() { return Theme.rose }
         return d.timeIntervalSinceNow < 15 * 60 ? Theme.amber : Theme.muted
+    }
+}
+
+/// The promise picker "3b" (owner, 2026-12-15, design 3 "two panes" with more times; the desktop's
+/// `moreChoices()` in web/src/screens/inbox/Promises.tsx, 2026-12-16): the server's quick WHENs plus
+/// exact times so each column has about eight: In 15 minutes; the next work day at 8, 11 (Late morning),
+/// noon, 4 and 5; the work day after it, Friday and three months out at 9. Our day ends at 5 pm
+/// (owner, 2026-12-15: "nothing at 6 or 8 pm ... 5 pm is the latest"): a Today or next-day time past
+/// 5 pm is shown greyed and cannot be picked. Each column runs in time order. The added times are
+/// `local:` hints, saved as their exact time, never sent as a hint.
+enum PromiseTimes {
+    static let groups = ["today", "tomorrow", "later"]
+    private static let dayEndMinutes = 17 * 60
+    private static let weekdayLong: DateFormatter = { let f = DateFormatter(); f.dateFormat = "EEEE"; return f }()
+    private static let weekdayDay: DateFormatter = { let f = DateFormatter(); f.dateFormat = "EEE d"; return f }()
+    private static let laterDay: DateFormatter = { let f = DateFormatter(); f.dateFormat = "EEE, MMM d"; return f }()
+
+    static func group(_ c: PromiseChoice) -> String {
+        let g = c.group ?? "later"
+        return groups.contains(g) ? g : "later"
+    }
+
+    static func isLocal(_ c: PromiseChoice?) -> Bool { c?.hint.hasPrefix("local:") == true }
+
+    private static func afterHours(_ d: Date) -> Bool {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0) > dayEndMinutes
+    }
+
+    private static func on(_ day: Date, _ h: Int) -> Date {
+        Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: day) ?? day
+    }
+
+    private static func nextWorkDay(after d: Date) -> Date {
+        let cal = Calendar.current
+        var x = cal.date(byAdding: .day, value: 1, to: d) ?? d.addingTimeInterval(86_400)
+        while cal.isDateInWeekend(x) { x = cal.date(byAdding: .day, value: 1, to: x) ?? x.addingTimeInterval(86_400) }
+        return x
+    }
+
+    /// The server's list ("Now" first) with the extra times, in column and time order, and which
+    /// ones are greyed out (past 5 pm).
+    static func more(_ list: [PromiseChoice], now: Date = Date()) -> (list: [PromiseChoice], off: Set<String>) {
+        let cal = Calendar.current
+        let serverNext = list.first { group($0) == "tomorrow" && Stamp.date($0.dueAt) != nil }
+        let nd = Stamp.date(serverNext?.dueAt) ?? nextWorkDay(after: now)
+        let ndWord = cal.isDateInTomorrow(nd) ? "Tomorrow" : weekdayLong.string(from: nd)
+        let after = nextWorkDay(after: nd)
+        var fri = after
+        while cal.component(.weekday, from: fri) != 6 { fri = cal.date(byAdding: .day, value: 1, to: fri) ?? fri.addingTimeInterval(86_400) }
+        var in3m = cal.date(byAdding: .month, value: 3, to: now) ?? now
+        while cal.isDateInWeekend(in3m) { in3m = cal.date(byAdding: .day, value: 1, to: in3m) ?? in3m.addingTimeInterval(86_400) }
+
+        var add: [PromiseChoice] = []
+        func push(_ hint: String, _ label: String, _ g: String, _ d: Date) {
+            guard d > now else { return }
+            add.append(PromiseChoice(hint: hint, label: label, group: g, exact: true,
+                                     dueAt: API.iso.string(from: d), when: DueTime.label(d), why: nil, key: nil))
+        }
+        push("local:m15", "In 15 minutes", "today", now.addingTimeInterval(15 * 60))
+        push("local:nd8", "\(ndWord) 8 am", "tomorrow", on(nd, 8))
+        push("local:nd11", "Late morning", "tomorrow", on(nd, 11))
+        push("local:nd12", "\(ndWord) noon", "tomorrow", on(nd, 12))
+        push("local:nd16", "\(ndWord) 4 pm", "tomorrow", on(nd, 16))
+        push("local:nd17", "\(ndWord) 5 pm", "tomorrow", on(nd, 17))
+        push("local:after9", "\(weekdayLong.string(from: after)) 9 am", "later", on(after, 9))
+        if !cal.isDate(fri, inSameDayAs: after) { push("local:fri9", "Friday 9 am", "later", on(fri, 9)) }
+        push("local:3m", "In 3 months", "later", on(in3m, 9))
+
+        func near(_ a: PromiseChoice, _ b: PromiseChoice) -> Bool {
+            guard let x = Stamp.date(a.dueAt), let y = Stamp.date(b.dueAt) else { return false }
+            return abs(x.timeIntervalSince(y)) < 60
+        }
+        let all = list + add.filter { x in !list.contains { group($0) == group(x) && near($0, x) } }
+        func t(_ c: PromiseChoice) -> Double {
+            if c.hint == "local:now" { return -Double.greatestFiniteMagnitude }
+            return Stamp.date(c.dueAt)?.timeIntervalSince1970 ?? Double.greatestFiniteMagnitude
+        }
+        let sorted = groups.flatMap { g in all.filter { group($0) == g }.sorted { t($0) < t($1) } }
+        var off: Set<String> = []
+        for c in sorted where c.hint != "local:now" && group(c) != "later" {
+            guard let d = Stamp.date(c.dueAt) else { continue }
+            if afterHours(d) || (group(c) == "today" && !cal.isDate(d, inSameDayAs: now)) { off.insert(c.hint) }
+        }
+        return (sorted, off)
+    }
+
+    /// A column's head: "Today Wed 17", "Tomorrow Thu 18" (or "Monday Mon 21"), "Later".
+    static func head(_ g: String, _ list: [PromiseChoice]) -> (name: String, date: String) {
+        let first = list.first { group($0) == g && $0.hint != "local:now" && Stamp.date($0.dueAt) != nil }
+        let d = Stamp.date(first?.dueAt)
+        switch g {
+        case "today": return ("Today", weekdayDay.string(from: Date()))
+        case "tomorrow":
+            guard let d else { return ("Tomorrow", "") }
+            return (Calendar.current.isDateInTomorrow(d) ? "Tomorrow" : weekdayLong.string(from: d), weekdayDay.string(from: d))
+        default: return ("Later", "")
+        }
+    }
+
+    /// The second line of a time: the clock time ("≈" when Atlas places it), the day for Later.
+    static func time(_ c: PromiseChoice, off: Bool) -> String {
+        if c.hint == "local:now" { return DueTime.clock(Date()) }
+        guard let d = Stamp.date(c.dueAt) else { return "Atlas places it" }
+        if off { return "after 5 pm" }
+        let exact = c.exact == true
+        if group(c) == "later" { return laterDay.string(from: d) + (exact ? ", \(DueTime.clock(d))" : "") }
+        return (exact ? "" : "≈ ") + DueTime.clock(d)
     }
 }
 
@@ -269,6 +380,10 @@ struct PromiseSheet: View {
     @State private var choices: [PromiseChoice]?
     @State private var choicesFailed = false
     @State private var choice: PromiseChoice?
+    /// The times past 5 pm, shown greyed (`PromiseTimes.more`).
+    @State private var offHints: Set<String> = []
+    /// "Another date and time": the date picker, opened by hand.
+    @State private var showOther = false
     @State private var picked = false
     /// The conversation's open promise, when Add finds one (founder,
     /// 2026-11-10: one promise per conversation, ever). Saving changes it:
@@ -362,10 +477,13 @@ struct PromiseSheet: View {
         do {
             let cs = try await API.promiseChoices(thread: target.threadId, owner: ownerArg, promise: promiseId)
             // "Now" first, as on the desktop (founder, 2026-11-11; owner, 2026-12-10): due the moment it is saved.
-            choices = cs.isEmpty ? cs : [Self.nowChoice] + cs
+            // Then the extra times of the picker 3b, in three columns (owner, 2026-12-16).
+            let m = cs.isEmpty ? (list: cs, off: Set<String>()) : PromiseTimes.more([Self.nowChoice] + cs)
+            choices = m.list
+            offHints = m.off
             choicesFailed = cs.isEmpty
-            if let c = choice, let same = (choices ?? []).first(where: { $0.hint == c.hint }) { pick(same, byHand: false) }
-            else if isAdd && !picked, let first = cs.first { pick(first, byHand: false) }
+            if let c = choice, let same = m.list.first(where: { $0.hint == c.hint }), !m.off.contains(same.hint) { pick(same, byHand: false) }
+            else if isAdd && !picked, let first = cs.first(where: { !m.off.contains($0.hint) }) { pick(first, byHand: false) }
         } catch {
             if !Task.isCancelled { choicesFailed = true }
         }
@@ -376,6 +494,7 @@ struct PromiseSheet: View {
                                                  dueAt: nil, when: "Now", why: nil, key: nil)
 
     private func pick(_ c: PromiseChoice, byHand: Bool = true) {
+        guard !offHints.contains(c.hint) else { return }
         choice = c
         vague = nil
         if c.hint == Self.nowChoice.hint { due = Date() }
@@ -469,38 +588,73 @@ struct PromiseSheet: View {
         return vague == nil ? DueTime.label(due) : (slot?.label.map { "Atlas: \($0)" } ?? "Atlas picks")
     }
 
-    /// Many quick WHENs (founder, 2026-11-09: "many many"): Today, the next
-    /// day, Later, each with where it lands. Violet = Atlas places it.
+    /// The picker 3b (owner, 2026-12-16; the desktop's `WhenPicker`): three columns, Today, the next
+    /// work day and Later, each time with its clock time under it, in time order. On a phone they sit
+    /// side by side under WHO (the desktop's two panes, stacked). Violet = Atlas places it; past 5 pm
+    /// is greyed and cannot be picked.
     private var quick: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(["today", "tomorrow", "later"], id: \.self) { g in
-                let list = (choices ?? []).filter { ($0.group ?? "later") == g }
-                if !list.isEmpty {
-                    FlowRow(spacing: 6) {
-                        ForEach(list, id: \.hint) { c in choiceChip(c) }
+        let all = choices ?? []
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(PromiseTimes.groups, id: \.self) { g in
+                    let list = all.filter { PromiseTimes.group($0) == g }
+                    if !list.isEmpty {
+                        let h = PromiseTimes.head(g, all)
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Text(h.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.text)
+                                if !h.date.isEmpty { Text(h.date).font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .padding(.horizontal, 6).padding(.bottom, 4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+                            ForEach(list, id: \.hint) { c in choiceChip(c) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .top)
                     }
                 }
             }
-            if let c = choice, c.exact != true, let w = c.why, !w.isEmpty {
-                Text(w).font(.meta).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
+            if let c = choice, c.exact != true {
+                Group {
+                    if let w = c.when, !w.isEmpty {
+                        let why = (c.why ?? "").isEmpty ? "" : " · \(c.why ?? "")"
+                        Text("Atlas: \(w)\(why)").font(.meta).foregroundStyle(Theme.secondary)
+                    } else if let w = c.why, !w.isEmpty {
+                        Text(w).font(.meta).foregroundStyle(Theme.muted)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
     private func choiceChip(_ c: PromiseChoice) -> some View {
         let on = choice?.hint == c.hint
+        let off = offHints.contains(c.hint)
         let vagueOne = c.exact != true
         let tint = vagueOne ? Theme.violet : Theme.teal
         return Button { pick(c) } label: {
-            Text(c.label).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                .foregroundStyle(on ? tint : Theme.text)
-                .padding(.horizontal, 10).frame(height: 32)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(on ? tint.opacity(0.16) : Theme.hover))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(on ? tint.opacity(0.5) : (vagueOne ? Theme.violet.opacity(0.25) : .clear)))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(c.label).font(.system(size: 12.5, weight: .semibold)).lineLimit(2)
+                    .foregroundStyle(off ? Theme.muted : (on ? tint : Theme.text))
+                Text(PromiseTimes.time(c, off: off)).font(.system(size: 11)).monospacedDigit().lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .foregroundStyle(on ? Theme.text : Theme.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+            .padding(.horizontal, 7).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(on ? tint.opacity(0.16) : .clear))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(on ? tint.opacity(0.6) : (off ? Theme.border : (vagueOne ? Theme.violet.opacity(0.25) : .clear)),
+                              style: StrokeStyle(lineWidth: 1, dash: off ? [3, 3] : [])))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(c.label), \(c.when ?? "")")
+        .disabled(off)
+        .accessibilityLabel("\(c.label), \(PromiseTimes.time(c, off: off))")
+        .accessibilityHint(off ? "After 5 pm, our day is over by then" : "")
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -514,9 +668,24 @@ struct PromiseSheet: View {
             } else {
                 oldChips
             }
-            DatePicker("Pick a time", selection: Binding(get: { due }, set: { due = $0; vague = nil; choice = nil }), in: min(due, Date())...Date().addingTimeInterval(364 * 86_400))
-                .font(.ui).foregroundStyle(Theme.secondary)
-                .tint(Theme.teal)
+            if showOther || choicesFailed {
+                DatePicker("Pick a time", selection: Binding(get: { due }, set: { due = $0; vague = nil; choice = nil; picked = true }), in: min(due, Date())...Date().addingTimeInterval(364 * 86_400))
+                    .font(.ui).foregroundStyle(Theme.secondary)
+                    .tint(Theme.teal)
+            } else if choices != nil {
+                Button { withAnimation(.snappy) { showOther = true } } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "calendar.badge.clock").font(.system(size: 13))
+                        Text("Another date and time").font(.system(size: 13, weight: .medium))
+                    }
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.horizontal, 12).frame(height: 36)
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Theme.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -632,7 +801,8 @@ struct PromiseSheet: View {
         let text = trimmed, due = nowPicked ? Date() : due, vague = vague, slotLabel = slot?.label, onSaved = onSaved, target = target
         // A quick WHEN the server listed: saved by its hint, so Atlas places a
         // vague one and an exact one is exactly that time. Now is saved as a time.
-        let quick = choicesFailed || nowPicked ? nil : choice
+        // The picker's own extra times (`local:`) are saved as their exact time, as on the desktop.
+        let quick = choicesFailed || nowPicked || PromiseTimes.isLocal(choice) ? nil : choice
         let work: () async throws -> Void
         switch target.mode {
         case .add:

@@ -151,6 +151,9 @@ final class CallManager: NSObject {
     /// A sit-in leg being placed: its uuid → the teammate's call (paragon-voice's `listen`).
     @ObservationIgnored private var outgoingListen: [UUID: String] = [:]
     @ObservationIgnored private var endedByUs: Set<UUID> = []
+    /// Our own calls out that we hung up (owner, 2026-12-17, the desktop's `hungByMe`), uuid → the conversation.
+    /// Kept after the call is cleaned up, for ten minutes, so a call that still connects later is caught.
+    @ObservationIgnored private var hungUpByMe: [UUID: String] = [:]
     @ObservationIgnored private var pushDone: (() -> Void)?
     @ObservationIgnored private var ringback: AVAudioPlayer?
     @ObservationIgnored private var endedClear: Task<Void, Never>?
@@ -485,7 +488,31 @@ final class CallManager: NSObject {
         }
     }
 
+    /// Hanging up ends the call at Twilio too (owner, 2026-12-17: Taylor hung up on Timothy Linskey before he
+    /// answered, he answered anyway and she heard him). The Voice SDK's own hang-up can be lost, above all while
+    /// the call is still being set up, so for my own calls out (never a call in, never a sit-in) the app also asks
+    /// `paragon-call-hangup` to end it at Twilio: by the call's sid, else my newest call out on the conversation.
+    /// Remembered, so a call I hung up that is answered later is dropped at once (`callDidConnect`).
+    private func hangUpAtTwilio(_ uuid: UUID) {
+        guard hungUpByMe[uuid] == nil, outgoingListen[uuid] == nil else { return }
+        let a = active?.uuid == uuid ? active : nil
+        if let a, a.direction != .outgoing || a.listening { return }
+        guard let thread = outgoingThread[uuid] ?? a?.thread else { return }
+        hungUpByMe[uuid] = thread
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(600))
+            self?.hungUpByMe[uuid] = nil
+        }
+        // Nothing reached Twilio yet (the token was still loading): nothing to end there, and it never dials.
+        guard let call = calls[uuid] else { return }
+        let sid = call.sid
+        var parent: String? = sid.isEmpty ? nil : sid
+        if parent == nil, let p = a?.parent, !p.isEmpty { parent = p }
+        Task { try? await API.callHangup(parent: parent, thread: thread) }
+    }
+
     private func forceEnd(_ uuid: UUID) {
+        hangUpAtTwilio(uuid)
         if let invite = invites[uuid] { invite.reject() }
         calls[uuid]?.disconnect()
         provider?.reportCall(with: uuid, endedAt: Date(), reason: .remoteEnded)
@@ -611,6 +638,7 @@ extension CallManager: CallDelegate {
     nonisolated func callDidStartRinging(call: Call) {
         let uuid = call.uuid
         MainActor.assumeIsolated {
+            if let uuid, self.hungUpByMe[uuid] != nil { return }
             self.set(uuid) { $0.phase = .ringing }
             if let uuid, self.active?.uuid == uuid, self.active?.direction == .outgoing, self.active?.listening != true { self.startRingback() }
         }
@@ -621,6 +649,17 @@ extension CallManager: CallDelegate {
         let sid = call.sid
         MainActor.assumeIsolated {
             self.stopRingback()
+            // A call I already hung up was answered anyway (owner, 2026-12-17): end it here and at Twilio
+            // again, and never show it.
+            if let uuid, let thread = self.hungUpByMe[uuid] {
+                call.disconnect()
+                Task { try? await API.callHangup(parent: sid.isEmpty ? nil : sid, thread: thread) }
+                if self.active?.uuid == uuid {
+                    self.provider?.reportCall(with: uuid, endedAt: Date(), reason: .remoteEnded)
+                    self.cleanup(uuid)
+                }
+                return
+            }
             if let uuid, self.active?.direction == .outgoing { self.provider?.reportOutgoingCall(with: uuid, connectedAt: Date()) }
             self.set(uuid) { a in
                 a.phase = .connected; a.connectedAt = Date()
@@ -666,6 +705,8 @@ extension CallManager: CallDelegate {
             NSLog("Paragon: call failed: \(error.localizedDescription)")
             self.stopRingback()
             guard let uuid else { return }
+            // One I hung up: nothing to say, it is already over here.
+            if self.hungUpByMe[uuid] != nil, self.active?.uuid != uuid { self.calls[uuid] = nil; return }
             let hungUp = self.hungUpRightAway(uuid, error)
             self.provider?.reportCall(with: uuid, endedAt: Date(), reason: hungUp ? .remoteEnded : .failed)
             if let a = self.active, a.uuid == uuid, a.listening {
@@ -682,6 +723,7 @@ extension CallManager: CallDelegate {
         MainActor.assumeIsolated {
             self.stopRingback()
             guard let uuid else { return }
+            if self.hungUpByMe[uuid] != nil, self.active?.uuid != uuid { self.calls[uuid] = nil; return }
             let hungUp = self.hungUpRightAway(uuid, error)
             if !self.endedByUs.contains(uuid) {
                 self.provider?.reportCall(with: uuid, endedAt: Date(), reason: error == nil || hungUp ? .remoteEnded : .failed)
@@ -722,6 +764,11 @@ extension CallManager: CXProviderDelegate {
             Task {
                 do {
                     let t = try await API.voiceToken()
+                    // Hung up while the token loaded: never dial it (it would ring them with nobody here).
+                    if self.hungUpByMe[uuid] != nil || (self.outgoingThread[uuid] == nil && self.outgoingListen[uuid] == nil) {
+                        action.fail()
+                        return
+                    }
                     let options = ConnectOptions(accessToken: t.token) { b in
                         b.params = params
                         b.uuid = uuid
@@ -756,6 +803,7 @@ extension CallManager: CXProviderDelegate {
         let uuid = action.callUUID
         MainActor.assumeIsolated {
             self.endedByUs.insert(uuid)
+            self.hangUpAtTwilio(uuid)
             if let invite = self.invites[uuid] { invite.reject(); self.cleanup(uuid) }
             else if let call = self.calls[uuid] { call.disconnect() }
             else { self.cleanup(uuid) }

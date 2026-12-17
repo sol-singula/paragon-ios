@@ -514,3 +514,19 @@ Their call ending ends it ("Ryan's call ended").
 "make sure our end-of-day report has everyone that made a sale ... or that has statistics": a row shows when any of sold,
 signed, appointments, calls, talk time or texts is above zero (it needed calls or texts, so Troy's two sales on Dec 10 were
 left off). paragon.team_board now returns those rows, sellers who are not Paragon members included.
+
+## Build 58, 2026-12-17: the promise picker 3b and hanging up ends the call (owner: "build the promise popup and the hang-up fix on the iPhone")
+
+- **The promise picker 3b** (the desktop's 0c83da6, `moreChoices()` / `WhenPicker` in web/src/screens/inbox/Promises.tsx):
+  `PromiseSheet` keeps WHO, WHEN, WHAT stacked (the desktop's two panes, on a phone). WHEN is three columns side by
+  side, Today, the next work day ("Tomorrow Thu 18", or its weekday) and Later, each time with its clock time under it
+  ("≈" when Atlas places it, the day for Later), in time order. `PromiseTimes.more` adds the desktop's extra times to
+  the server's list: In 15 minutes; the next work day at 8, 11 (Late morning), noon, 4 and 5; the work day after it,
+  Friday and three months out at 9. A Today or next-day time past 5 pm is greyed, dashed, "after 5 pm", and cannot be
+  picked. The added times are `local:` hints, saved as their exact time (`promiseAdd` / `promiseUpdate`), never sent as
+  a hint. The date picker is behind **Another date and time** (always shown when the server has no list).
+- **Hanging up ends the call at Twilio** (the desktop's 63e7cb2, Taylor / Timothy Linskey): every hang-up of my own
+  call out (the CallKit end action, so the app's button and the system's alike; never a call in or a sit-in) also asks
+  `paragon-call-hangup` (`API.callHangup`, `{parent, thread}`, the member's session) by the call's sid, else the
+  conversation. The call is remembered for ten minutes (`CallManager.hungUpByMe`): one that still connects is
+  disconnected at once and hung up at Twilio again, never shown; one hung up while its token loaded never dials.
