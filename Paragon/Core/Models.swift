@@ -599,6 +599,17 @@ struct TeamQuiet: Codable, Hashable {
     var end: String
     var days: [Int]?
 
+    init(start: String, end: String, days: [Int]?) { self.start = start; self.end = end; self.days = days }
+
+    /// Settings saves one field at a time, so a part never changed may be missing: it is the server's default
+    /// (21:00 to 07:00). A null end here once stopped the whole Team page (owner, 2026-12-28, Ryan).
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        start = (try? c.decode(String.self, forKey: .start)) ?? "21:00"
+        end = (try? c.decode(String.self, forKey: .end)) ?? "07:00"
+        days = try? c.decode([Int].self, forKey: .days)
+    }
+
     var json: [String: Any] { ["start": start, "end": end, "days": days ?? []] }
 }
 
@@ -647,6 +658,16 @@ struct TeamOverview: Decodable {
     let me: MeRow
     let people: [TeamPerson]?
     let channels: [TeamChannel]?
+
+    enum CodingKeys: String, CodingKey { case me, people, channels }
+
+    /// One person or channel this version can't read never takes the others with it.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        me = try c.decode(MeRow.self, forKey: .me)
+        people = (try? c.decode(LossyList<TeamPerson>.self, forKey: .people))?.items
+        channels = (try? c.decode(LossyList<TeamChannel>.self, forKey: .channels))?.items
+    }
 }
 
 struct TeamAttachment: Codable, Hashable {
@@ -702,6 +723,31 @@ struct TeamMessage: Decodable, Hashable, Identifiable {
 
     var isDeleted: Bool { deleted == true }
     var photos: [TeamAttachment] { attachments ?? [] }
+}
+
+extension TeamMessage {
+    enum CodingKeys: String, CodingKey {
+        case id, channelId, author, body, mentions, mentionAll, mentionAtlas, attachments, createdAt, editedAt, deleted, replyTo, reactions, event
+    }
+
+    /// A card this version can't read shows as its plain line (`body`), never a missing channel.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        channelId = try c.decode(String.self, forKey: .channelId)
+        author = try c.decode(String.self, forKey: .author)
+        body = (try? c.decode(String.self, forKey: .body)) ?? ""
+        mentions = try? c.decode([String].self, forKey: .mentions)
+        mentionAll = try? c.decode(Bool.self, forKey: .mentionAll)
+        mentionAtlas = try? c.decode(Bool.self, forKey: .mentionAtlas)
+        attachments = (try? c.decode(LossyList<TeamAttachment>.self, forKey: .attachments))?.items
+        createdAt = try c.decode(String.self, forKey: .createdAt)
+        editedAt = try? c.decode(String.self, forKey: .editedAt)
+        deleted = try? c.decode(Bool.self, forKey: .deleted)
+        replyTo = try? c.decode(ReplyTo.self, forKey: .replyTo)
+        reactions = (try? c.decode(LossyList<Reaction>.self, forKey: .reactions))?.items
+        event = try? c.decode(TeamEvent.self, forKey: .event)
+    }
 }
 
 /// A teammate's login in search, tied to their conversation by number (owner, 2026-12-03).
@@ -777,6 +823,14 @@ struct TeamAtlasPosts: Decodable, Hashable {
 struct TeamPage: Decodable {
     let messages: [TeamMessage]
     let more: Bool?
+
+    enum CodingKeys: String, CodingKey { case messages, more }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        messages = try c.decode(LossyList<TeamMessage>.self, forKey: .messages).items
+        more = try? c.decode(Bool.self, forKey: .more)
+    }
 }
 
 /// `muted_until` / `dnd_until`: null (off), a time, or "infinity".

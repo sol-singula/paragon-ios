@@ -53,7 +53,7 @@ struct TeamView: View {
                             .padding(.top, 6).padding(.bottom, 4)
                             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                     }
-                    if model.loaded && model.channels.isEmpty {
+                    if model.loaded && model.error == nil && model.channels.isEmpty {
                         EmptyNote(title: "You're not in a channel yet", detail: "A founder adds people on the desktop, in Settings → Team chat.", symbol: "number")
                             .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }

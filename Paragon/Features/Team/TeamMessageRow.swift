@@ -206,6 +206,9 @@ enum TeamRichText {
     private typealias BG = AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute
     private typealias FontKey = AttributeScopes.SwiftUIAttributes.FontAttribute
 
+    /// Made once: every message on screen asks for it.
+    private static let links = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
     @MainActor
     static func render(_ body: String, meId: String) -> AttributedString {
         let model = TeamModel.shared
@@ -221,7 +224,7 @@ enum TeamRichText {
         let ns = body as NSString
 
         // Links.
-        if let det = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) {
+        if let det = links {
             for r in det.matches(in: body, range: NSRange(location: 0, length: ns.length)) {
                 guard let url = r.url, let range = Range(r.range, in: body), let ar = Range(range, in: out) else { continue }
                 out[ar].link = url

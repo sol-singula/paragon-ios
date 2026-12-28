@@ -530,3 +530,19 @@ left off). paragon.team_board now returns those rows, sellers who are not Parago
   `paragon-call-hangup` (`API.callHangup`, `{parent, thread}`, the member's session) by the call's sid, else the
   conversation. The call is remembered for ten minutes (`CallManager.hungUpByMe`): one that still connects is
   disconnected at once and hung up at Twilio again, never shown; one hung up while its token loaded never dials.
+
+## Build 59, 2026-12-28: team chat scrolls right, and one odd value never empties Team (owner)
+
+"our team chats show weird. scrolling is odd, sometimes it doesnt even scroll all the way to the bottom or cuts off texts
+and in ryans, he sees no conversations even though he's logged in correctly."
+
+- **No channels** (Ryan): Settings → Notifications saves quiet hours one field at a time, so only a start was stored and
+  `paragon_team_channels` answered `me.quiet.end: null`; `TeamQuiet.end` was required, so the whole Team page failed to
+  read. `TeamQuiet` fills a missing part with the server's defaults (21:00 to 07:00), and people, channels, messages and
+  Atlas's cards are read one by one (`LossyList`): one that can't be read never takes the rest. "You're not in a channel
+  yet" shows only after a good read. The server half is the paragon repo's `20261228220000_member_quiet_whole.sql`.
+- **Scrolling** (`ChannelView.list`): the customer conversation's list (`TimelineList`), rows measured up front (lazy
+  past 300), the bottom mark under the padding, unanimated moves repeated while rows settle, a finger ends them. Where
+  the list is lives in `Place`, not in state, so a scrolled frame redraws nothing. Earlier messages load at the top after
+  the open, keeping your place; someone reading back is never moved and gets a **New messages** button.
+- **Signed / Viewed flags** wrap whole under their label on a phone instead of one cut line.

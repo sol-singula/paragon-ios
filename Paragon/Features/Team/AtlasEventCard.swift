@@ -46,7 +46,7 @@ struct AtlasEventCard: View {
 
     private func flagRow(_ kind: AtlasFlag.Kind) -> some View {
         HStack(spacing: 8) {
-            AtlasFlag(kind: kind, details: details(kind))
+            AtlasFlag(kind: kind, details: details(kind), stacked: compact)
             if let u = leadURL {
                 Button { openURL(u) } label: { OutlinedLabel(title: "Open", icon: "arrow.up.right.square") }
                     .buttonStyle(OutlinedButtonStyle())
@@ -178,7 +178,8 @@ struct AtlasEventCard: View {
     }
 }
 
-/// The tinted swallowtail flag: label and icon, then the details on the same line, truncating.
+/// The tinted swallowtail flag: label and icon, then the details on the same line, truncating. On a phone the details
+/// go under the label and wrap, whole (owner, 2026-12-28: "cuts off texts").
 struct AtlasFlag: View {
     enum Kind {
         case signed, viewed
@@ -192,11 +193,13 @@ struct AtlasFlag: View {
 
     let kind: Kind
     let details: Text
+    var stacked = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
             HStack(spacing: 4) {
                 Image(systemName: kind.icon).font(.system(size: 12, weight: .bold))
                 Text(kind.title).font(.system(size: 13, weight: .semibold))
@@ -205,7 +208,8 @@ struct AtlasFlag: View {
             .fixedSize()
             details
                 .font(.system(size: 13)).foregroundColor(Theme.text)
-                .lineLimit(1).truncationMode(.tail)
+                .lineLimit(stacked ? nil : 1).truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
                 .monospacedDigit()
         }
         .padding(.top, 7).padding(.bottom, 7).padding(.leading, 12).padding(.trailing, 30)
