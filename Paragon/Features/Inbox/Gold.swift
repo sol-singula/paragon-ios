@@ -80,21 +80,21 @@ struct GoldPanel: View {
         let tone = GoldTone.of(form)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text(tone.first ? "NEW WEBSITE LEAD · NOT CALLED YET" : "NEW WEBSITE LEAD").font(.tag).tracking(0.6).foregroundStyle(tone.text)
+                Text(tone.first ? "NEW WEBSITE LEAD · NOT CALLED YET" : "NEW WEBSITE LEAD").font(.tag).tracking(0.6).foregroundStyle(.white)
                 if let w = form {
-                    Text(w.label).font(.tag).foregroundStyle(tone.text)
+                    Text(w.label).font(.tag).foregroundStyle(.white)
                         .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(Capsule().fill(tone.main.opacity(0.22)))
+                        .background(Capsule().fill(Color.black.opacity(0.28)))
                 }
                 Spacer(minLength: 4)
-                if let s = f?.submittedAt { Text("\(Stamp.span(s)) ago").font(.meta).foregroundStyle(Theme.muted) }
+                if let s = f?.submittedAt { Text("\(Stamp.span(s)) ago").font(.meta).foregroundStyle(.white.opacity(0.92)) }
             }
-            if !place.isEmpty { Text(place).font(.meta).foregroundStyle(Theme.secondary) }
+            if !place.isEmpty { Text(place).font(.meta).foregroundStyle(.white.opacity(0.92)) }
             if let w = f?.wants, !w.isEmpty {
-                Text(w).font(.fig(16, weight: .medium)).foregroundStyle(Theme.text)
+                Text(w).font(.fig(16, weight: .medium)).foregroundStyle(.white)
             }
             if let m = f?.message, !m.isEmpty, m != f?.wants {
-                Text(m).font(.ui).foregroundStyle(Theme.secondary).lineLimit(3)
+                Text(m).font(.ui).foregroundStyle(.white.opacity(0.92)).lineLimit(3)
             }
             VStack(alignment: .leading, spacing: 3) {
                 if let p = f?.phone { detail("phone", p) }
@@ -102,45 +102,41 @@ struct GoldPanel: View {
                 if let a = f?.address { detail("mappin.and.ellipse", a) }
                 ForEach(Array((f?.fields?.items ?? []).filter { $0.value != f?.wants }.prefix(6).enumerated()), id: \.offset) { _, x in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(x.label).font(.meta).foregroundStyle(Theme.muted)
-                        Text(x.value).font(.meta).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(x.label).font(.meta).foregroundStyle(.white.opacity(0.92))
+                        Text(x.value).font(.meta).foregroundStyle(.white).lineLimit(1)
                     }
                 }
             }
             if f?.textsOk == false {
                 Label("They did not agree to texts on the form: call or email.", systemImage: "exclamationmark.bubble")
-                    .font(.meta).foregroundStyle(Theme.amber)
+                    .font(.meta).foregroundStyle(.white.opacity(0.92))
             }
             Button(action: call) {
                 Label("Call \(name.split(separator: " ").first.map(String.init) ?? name)", systemImage: "phone.fill")
                     .font(.fig(17, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .foregroundStyle(.black)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.main))
+                    .foregroundStyle(Color(hex: 0x2B1600))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
             }
             .buttonStyle(.plain)
             .disabled(!canCall).opacity(canCall ? 1 : 0.45)
             .accessibilityLabel("Call \(name)")
             HStack {
-                Button("Try again later", action: later).font(.metaMedium).foregroundStyle(Theme.secondary)
+                Button("Try again later", action: later).font(.metaMedium).foregroundStyle(.white.opacity(0.92))
                 Spacer()
-                Button("Not gold any more", action: done).font(.meta).foregroundStyle(Theme.muted)
+                Button("Not gold any more", action: done).font(.meta).foregroundStyle(.white.opacity(0.92))
             }
             .buttonStyle(.plain)
         }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(LinearGradient(colors: [tone.main.opacity(tone.first ? 0.26 : 0.22), tone.main.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        )
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(tone.main.opacity(0.45)))
-        .padding(.horizontal, 12).padding(.top, 8)
+        .padding(14)
+        .background(CardFill(kind: tone.first ? .new : .retry, iconSize: 104, reach: 2.2))
+        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 6)
     }
 
     private func detail(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(Theme.muted).frame(width: 14)
-            Text(text).font(.meta).foregroundStyle(Theme.secondary).lineLimit(1).textSelection(.enabled)
+            Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(.white.opacity(0.92)).frame(width: 14)
+            Text(text).font(.meta).foregroundStyle(.white.opacity(0.92)).lineLimit(1).textSelection(.enabled)
         }
     }
 }

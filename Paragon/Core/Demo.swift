@@ -178,7 +178,7 @@ enum Demo {
             waiting(1, "Sarah Mitchell", "Sandy", "Solara", "UT", pct: 1.4, preview: "Can someone come out Thursday to measure the back slider?", last: -14, due: -4),
             promise,
             waiting(2, "Chris Anderson", "Mesa", "Just Glass", "AZ", pct: 0.72, preview: "Sent a photo of the cracked pane in the kitchen", last: -7, due: 3),
-            waiting(4, "Brittany Hall", "Lehi", "Solara One", "UT", pct: 0.3, preview: "Is 3pm still good for the install tomorrow?", last: -3, due: 7),
+            waiting(4, "Brittany Hall", "Lehi", "Solara One", "UT", pct: 0.3, preview: "Missed call", last: -3, due: 7),
             waiting(5, "Dan Whitaker", "Draper", "Solara", "UT", pct: 0.1, preview: "Thanks! What's the warranty on the black frames?", last: -1, due: 9),
             closed(6, "Amanda Reed", "Gilbert", "Just Glass", "AZ", preview: "Perfect, see you Saturday morning", last: -180),
             closed(8, "Megan O'Brien", "Meridian", "Solara", "ID", preview: "Call out", last: -240),

@@ -549,3 +549,12 @@ and in ryans, he sees no conversations even though he's logged in correctly."
 - **Figtree** (owner: "Switch to Figtree"), also in build 59: words use `.fig(size, weight:)` (or `.ui`, `.meta`, `.name`
   …), never `.system(size:)`, which stays for symbols and the monospaced keypad. Files in `Fonts/`, one per weight.
   Sizes are scaled 1.05 so text reads as large as before.
+
+## Build 60, 2026-12-28: the vibrant inbox (owner, picked from the preview; the desktop's `inbox/rows.css`)
+
+`Features/Inbox/InboxCard.swift`: `CardKind` (call, new, retry, promise, follow, missed, text) and `CardFill` are the look
+of a row and of the block over its conversation (`GoldPanel`, `OpenPromises`). A new lead is gold and the only card that
+glows; every later try is one amber; promises and follow-ups say the first name of whoever it is on; on the phone is
+bright green with moving bars. Rows are cards with no separators, side lines or arrows (the `NavigationLink` sits under
+the card). Branch marks are solid gradients (`Branch.mark`). `CometBorder`: a new lead arrives whole, with a streak that
+laps its border twice and fades moving forward, once per card (`Arrivals`), off with Reduce Motion.

@@ -153,15 +153,17 @@ struct InboxView: View {
         } else {
         Section {
             ForEach(model.shown) { q in
-                NavigationLink(value: Route.person(personId: q.personId, threadId: q.openThread)) {
-                    QueueRow(q: q, answered: model.answered(q), pinned: model.show == .all && model.isPinned(q.personId))
-                }
-                .contextMenu { rowMenu(q) }
-                .listRowInsets(EdgeInsets(top: 9, leading: 16, bottom: 9, trailing: 16))
-                .listRowBackground(QueueRowBackground(atlas: q.isAtlas, gold: q.isGold, tone: GoldTone.of(q.goldForm),
-                                                       onCall: TeamStore.shared.onCallWith[q.personId] != nil))
-                .listRowSeparatorTint(Theme.border)
-                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                QueueRow(q: q, answered: model.answered(q), pinned: model.show == .all && model.isPinned(q.personId))
+                    // The link is under the card, so the list's own arrow is not drawn beside it.
+                    .background(
+                        NavigationLink(value: Route.person(personId: q.personId, threadId: q.openThread)) { EmptyView() }
+                            .opacity(0)
+                    )
+                    .contextMenu { rowMenu(q) }
+                    .accessibilityAddTraits(.isButton)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
             }
             if model.loaded && model.shown.isEmpty {
                 EmptyNote(title: model.show == .waiting ? "Nothing next" : "Nothing here",
@@ -505,9 +507,23 @@ struct QueueRow: View {
     /// One of my pins on Recent: a small pin on the avatar (design E).
     var pinned = false
 
+    private var onCall: TeamMember? { TeamStore.shared.onCallWith[q.personId] }
+    /// A missed call (or a voicemail, which is one) nobody has answered yet.
+    private var missedWord: String? {
+        guard q.leadItem == nil, q.status == "waiting", !answered, let p = q.preview else { return nil }
+        return ["Missed call", "Voicemail"].first { p.hasPrefix($0) }
+    }
+    private var kind: CardKind {
+        if onCall != nil { return .call }
+        if q.isGold { return GoldTone.of(q.goldForm).first ? .new : .retry }
+        if let i = q.leadItem { return i.kind == "follow_up" ? .follow : .promise }
+        return missedWord != nil ? .missed : .text
+    }
+
     var body: some View {
-        HStack(spacing: 10) {
-            PersonMark(personId: q.personId, name: q.name, brand: q.firstThread?.brand, size: 34)
+        let kind = self.kind
+        HStack(spacing: 12) {
+            PersonMark(personId: q.personId, name: q.name, brand: q.firstThread?.brand, size: 38)
                 // Atlas's prospecting conversation (tag 2, owner 2026-11-23): a violet ring on the face,
                 // Atlas's orbit on its corner.
                 .overlay {
@@ -536,112 +552,108 @@ struct QueueRow: View {
                             .accessibilityLabel("Pinned")
                     }
                 }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Renames.shared.shown(q.personId, q.name))
                         .font(.name)
-                        .foregroundStyle(q.status == "closed" && !q.isAtlas ? Theme.secondary : Theme.text)
+                        .foregroundStyle(kind != .text ? Color.white : q.status == "closed" ? Theme.secondary : Theme.text)
                         .lineLimit(1)
                     if (q.threads?.count ?? 0) > 1 {
-                        Text("\(q.threads!.count)").font(.tag).foregroundStyle(Theme.muted)
-                            .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.border))
+                        Text("\(q.threads!.count)").font(.tag).foregroundStyle(kind == .text ? Theme.muted : .white)
+                            .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(kind == .text ? Theme.border : Color.white.opacity(0.5)))
                     }
                     // Likely the same household (founder, 2026-11-16): someone else at this address.
                     let twins = SameAddress.shared.twins(q.personId)
                     if !twins.isEmpty {
-                        Text("Same address").font(.tag).foregroundStyle(Theme.amber)
+                        Text("Same address").font(.tag).foregroundStyle(kind == .text ? Theme.amber : .white)
                             .padding(.horizontal, 4)
-                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.amber.opacity(0.5)))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(kind == .text ? Theme.amber.opacity(0.5) : Color.white.opacity(0.5)))
                             .fixedSize()
                             .accessibilityLabel("Same address as \(twins.map(\.name).joined(separator: ", ")): likely the same household")
                     }
-                    if q.firstThread?.locked == true { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(Theme.muted) }
+                    if q.firstThread?.locked == true { Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(kind == .text ? Theme.muted : .white) }
                     Spacer(minLength: 4)
-                    if let w = q.goldForm, q.isGold {
-                        let tone = GoldTone.of(w)
-                        Text(w.label).font(.tag).foregroundStyle(tone.text)
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(Capsule().fill(tone.main.opacity(0.22)))
+                    if let m = onCall {
+                        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                            Text(CallSpan.text(since: m.callStartedAt, now: ctx.date))
+                                .font(.fig(13, weight: .semibold)).monospacedDigit().foregroundStyle(.white)
+                        }
                     } else {
-                        Text(clock).font(.fig(13)).monospacedDigit().foregroundStyle(clockColor).lineLimit(1)
+                        Text(time).font(.fig(13, weight: kind == .text ? .regular : .semibold)).monospacedDigit()
+                            .foregroundStyle(kind == .text ? clockColor : .white).lineLimit(1)
                     }
                 }
-                // Always two lines (founder, 2026-11-10): the promise (WHO · WHAT)
-                // or the last message, never both.
-                // On the phone with one of us comes before a promise's line, so it always shows.
-                if let g = q.goldItem { goldLine(g) } else if let m = TeamStore.shared.onCallWith[q.personId] {
-                    onCallLine(m)
-                } else if let t = Optional(Typing.shared.on(q.personId)), !t.isEmpty {
-                    TypingLine(text: Typing.label(t.map(\.name)), size: 14)
-                } else if let i = q.leadItem { itemLine(i) } else {
-                Text(q.preview?.isEmpty == false ? Preview.line(q.preview!) : " ")
-                    // A missed call (or a voicemail, which is one) reads in rose (founder, 2026-11-09).
-                    .font(.fig(14)).foregroundStyle(
-                        (q.preview?.hasPrefix("Missed call") == true || q.preview?.hasPrefix("Voicemail") == true) ? Theme.rose
-                        : q.status == "closed" ? Theme.muted : Theme.secondary)
-                    .lineLimit(1).truncationMode(.tail)
-                }
+                // Always two lines (founder, 2026-11-10): who and what, or the last message. On the phone with one of
+                // us comes first.
+                secondLine(kind)
             }
         }
-    }
-
-    /// Who and what of the row's leading card or promise, in one line. No
-    /// time (founder, 2026-11-10): it comes up in the inbox when it is due.
-    private func itemLine(_ i: RowItem) -> some View {
-        HStack(spacing: 4) {
-            if i.byHand { Image(systemName: "hand.raised.fill").font(.system(size: 9)) }
-            else { AtlasRing(size: 10) }
-            Text(who(i)).fontWeight(.semibold)
-            Text("·")
-            Text(i.what).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.tail)
-            if q.rowItems.count > 1 {
-                Text("+\(q.rowItems.count - 1)").foregroundStyle(Theme.muted).layoutPriority(1)
+        .padding(.leading, 12).padding(.trailing, 13)
+        .frame(minHeight: 64)
+        .contentShape(Rectangle())
+        .background(CardFill(kind: kind))
+        .overlay {
+            if kind == .new, let g = q.goldItem {
+                CometBorder(id: g.id, submittedAt: q.goldForm?.form?.submittedAt).id(g.id)
             }
         }
-        .font(.fig(14))
-        .foregroundStyle(Theme.violet)
-        .lineLimit(1)
+        .shadow(color: .black.opacity(kind == .text ? 0 : 0.18), radius: 1, y: 1)
+        .onAppear { Arrivals.opened() }
         .accessibilityElement(children: .combine)
     }
 
-    /// On the phone with one of us (the desktop's row): "Ryan on the phone ·
-    /// the last message", the red phone first.
-    private func onCallLine(_ m: TeamMember) -> some View {
-        let first = m.name.split(separator: " ").first.map(String.init) ?? m.name
-        return HStack(spacing: 4) {
-            Image(systemName: "phone.fill").font(.system(size: 10, weight: .bold))
-                .foregroundStyle(Color(hex: 0xE5484D))
-            Text(m.isMe == true ? "You are on the phone" : "\(first) on the phone")
-                .fontWeight(.medium).foregroundStyle(Color(hex: 0xE5484D)).layoutPriority(1)
-            if let p = q.preview, !p.isEmpty {
-                Text("·").foregroundStyle(Theme.muted)
-                Text(Preview.line(p)).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.tail)
-            }
-        }
-        .font(.fig(14))
-        .lineLimit(1)
-        .accessibilityElement(children: .combine)
+    /// A new lead says how long ago its form came in; every other row, its clock.
+    private var time: String {
+        guard q.isGold, let s = q.goldForm?.form?.submittedAt else { return clock }
+        let t = Stamp.span(s)
+        return t == "0m" ? "now" : t
     }
 
-    /// A gold row's second line: the website form and what they want.
-    private func goldLine(_ g: RowItem) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "phone.fill").font(.system(size: 10))
-            Text(GoldTone.of(q.goldForm).first ? "Not called yet" : "Website form").fontWeight(.semibold)
-            Text("·")
-            Text(q.goldForm?.form?.wants ?? g.why ?? "Ready to call").foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
+    @ViewBuilder private func secondLine(_ kind: CardKind) -> some View {
+        if let m = onCall {
+            HStack(spacing: 6) {
+                TalkBars()
+                Text(m.isMe == true ? "You are on the phone" : "\(m.name.split(separator: " ").first.map(String.init) ?? m.name) on the phone")
+                    .font(.fig(14, weight: .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(.white)
+        } else if let g = q.goldItem {
+            line(kind, kind == .new ? "New lead" : (q.goldForm?.label ?? "Try again"), q.goldForm?.form?.wants ?? g.why ?? "Ready to call")
+        } else if let t = Optional(Typing.shared.on(q.personId)), !t.isEmpty {
+            TypingLine(text: Typing.label(t.map(\.name)), size: 14)
+        } else if let i = q.leadItem {
+            line(kind, who(i), i.what, more: q.rowItems.count - 1)
+        } else if let w = missedWord {
+            let rest = (q.preview ?? "").dropFirst(w.count).trimmingCharacters(in: CharacterSet(charactersIn: " :·.,-"))
+            line(kind, w, rest.isEmpty ? "No message left" : rest)
+        } else {
+            Text(q.preview?.isEmpty == false ? Preview.line(q.preview!) : " ")
+                .font(.fig(14)).foregroundStyle(q.status == "closed" ? Theme.muted : Theme.secondary)
+                .lineLimit(1).truncationMode(.tail)
         }
-        .font(.fig(14))
-        .foregroundStyle(GoldTone.of(q.goldForm).text)
+    }
+
+    /// The first name of whoever it is on (never "Promise" or "Follow-up", owner 2026-12-28), then what.
+    private func line(_ kind: CardKind, _ who: String, _ what: String, more: Int = 0) -> some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 4) {
+                if let s = kind.symbol { Image(systemName: s).font(.system(size: 10, weight: .semibold)) }
+                Text(who).font(.fig(14, weight: .semibold))
+            }
+            .layoutPriority(1)
+            Text(what).font(.fig(14)).opacity(0.92).lineLimit(1).truncationMode(.tail)
+            if more > 0 { Text("+\(more)").font(.fig(12, weight: .semibold)).layoutPriority(1) }
+            Spacer(minLength: 14)
+        }
+        .foregroundStyle(.white)
         .lineLimit(1)
-        .accessibilityElement(children: .combine)
     }
 
     /// The staff member's first name (founder, 2026-11-10: "dont say 'you'
     /// or 'team' anymore, say the name of the staff member"); Atlas for one
     /// of Atlas's cards; "Anyone" for a promise nobody has.
     private func who(_ i: RowItem) -> String {
-        if !i.isPromise && !i.byHand { return "Atlas" }
+        if !i.isPromise && !i.byHand && i.kind != "follow_up" { return "Atlas" }
         if let o = i.ownerId, let n = TeamStore.shared.byId[o]?.name.split(separator: " ").first { return String(n) }
         return "Anyone"
     }
@@ -670,32 +682,6 @@ struct QueueRow: View {
         case .late: return Theme.rose
         case .soon: return Theme.amber
         case .calm: return Theme.muted
-        }
-    }
-}
-
-/// An Atlas row is a conversation row with a slight violet tint and a thin
-/// violet leading edge; every other row stays clear.
-struct QueueRowBackground: View {
-    let atlas: Bool
-    var gold: Bool = false
-    var tone: GoldTone? = nil
-    /// Someone is on the phone with them: the green edge is the only edge
-    /// (founder, 2026-11-30), the row keeps its own background.
-    var onCall: Bool = false
-    var body: some View {
-        if gold {
-            // Gold (2026-11-10): a website form, ready to call. Orange while nobody has called (Try 1).
-            let c = tone?.main ?? Theme.gold
-            c.opacity(tone?.first == true ? 0.22 : 0.18)
-                .overlay(alignment: .leading) { Rectangle().fill(onCall ? Theme.green : c).frame(width: 3) }
-        } else if atlas {
-            Theme.violet.opacity(0.07)
-                .overlay(alignment: .leading) { Rectangle().fill(onCall ? Theme.green : Theme.violet.opacity(0.85)).frame(width: onCall ? 3 : 2) }
-        } else if onCall {
-            Color.clear.overlay(alignment: .leading) { Rectangle().fill(Theme.green).frame(width: 3) }
-        } else {
-            Color.clear
         }
     }
 }

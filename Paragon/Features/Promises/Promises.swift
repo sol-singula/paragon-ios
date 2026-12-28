@@ -885,6 +885,9 @@ struct OpenPromises: View {
             .sorted { (Stamp.date($0.dueAt) ?? .distantFuture) < (Stamp.date($1.dueAt) ?? .distantFuture) }
     }
 
+    /// Only follow-ups: the block is blue; any promise in it keeps it purple (the desktop's).
+    private var kind: CardKind { !list.isEmpty && list.allSatisfy { $0.kind == "follow_up" } ? .follow : .promise }
+
     var body: some View {
         let all = list
         let rows = all.count > 1 && !expanded ? Array(all.prefix(1)) : all
@@ -892,29 +895,29 @@ struct OpenPromises: View {
             if all.count > 1 {
                 Button { withAnimation(.snappy) { expanded.toggle() } } label: {
                     HStack(spacing: 6) {
-                        Text("\(all.count) promises").font(.fig(12, weight: .semibold)).foregroundStyle(Theme.secondary)
+                        Text("\(all.count) \(kind == .follow ? "follow-ups" : "promises")").font(.fig(12, weight: .semibold))
                         if let d = Stamp.date(all.first?.dueAt) {
-                            Text("· next due \(DueTime.label(d))").font(.fig(12))
-                                .foregroundStyle(d <= Date() ? Theme.rose : Theme.muted).lineLimit(1)
+                            Text("· next due \(DueTime.label(d))").font(.fig(12, weight: d <= Date() ? .bold : .regular)).lineLimit(1)
                         }
                         Spacer(minLength: 4)
-                        Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.muted)
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
                     }
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(expanded ? "Shows only the soonest" : "Shows every promise")
-                Rectangle().fill(Theme.violet.opacity(0.18)).frame(height: 1)
+                Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
             }
             ForEach(Array(rows.enumerated()), id: \.element.id) { i, p in
-                if i > 0 { Rectangle().fill(Theme.violet.opacity(0.18)).frame(height: 1) }
+                if i > 0 { Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1) }
                 row(p)
             }
         }
-        .background(Theme.violet.opacity(0.07))
-        .overlay(alignment: .leading) { Rectangle().fill(Theme.violet.opacity(0.8)).frame(width: 2) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+        .padding(.vertical, 3)
+        .foregroundStyle(.white)
+        .background(CardFill(kind: kind, iconSize: 44, reach: 1.6))
+        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 4)
         .opacity(all.isEmpty ? 0 : 1)
         .frame(height: all.isEmpty ? 0 : nil)
         .clipped()
@@ -922,27 +925,27 @@ struct OpenPromises: View {
 
     private func row(_ p: ThreadPromise) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "hand.raised.fill").font(.system(size: 11)).foregroundStyle(Theme.violet)
-            Text(p.what).font(.fig(13)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
-            // Whose it is, by name (founder, 2026-11-10: never "you" or "team").
-            if let m = p.memberId, let n = TeamStore.shared.byId[m]?.name.split(separator: " ").first {
-                Text(String(n)).font(.tag).foregroundStyle(Theme.violet)
-                    .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Theme.violet.opacity(0.16)))
-            }
+            Image(systemName: p.kind == "follow_up" ? "arrow.turn.down.right" : "hand.raised.fill").font(.system(size: 11, weight: .semibold))
+            // Whose it is, by first name (founder, 2026-11-10: never "you" or "team"), when, then what: the desktop's order.
+            Text(owner(p)).font(.fig(13, weight: .bold)).lineLimit(1).layoutPriority(1)
+            Text(dueText(p)).font(.fig(12, weight: p.isOverdue ? .bold : .regular)).monospacedDigit().lineLimit(1).layoutPriority(1)
+            Text(p.what).font(.fig(13)).opacity(0.94).lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 4)
-            Text(dueText(p)).font(.fig(12)).monospacedDigit().foregroundStyle(DueTime.color(p.dueAt)).lineLimit(1)
             Menu {
                 Button { ItemActions.done(p.id, promise: true, onDone: changed) } label: { Label("Done", systemImage: "checkmark.circle") }
                 Button { ItemActions.notNeeded(p.id, promise: true, onDone: changed) } label: { Label("Not needed", systemImage: "xmark.circle") }
                 Button { open(p) } label: { Label("Change…", systemImage: "clock.arrow.circlepath") }
             } label: {
-                Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.secondary)
+                Image(systemName: "ellipsis").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 30, height: 26).contentShape(Rectangle())
             }
             .accessibilityLabel("Promise actions")
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 5)
+    }
+
+    private func owner(_ p: ThreadPromise) -> String {
+        p.memberId.flatMap { TeamStore.shared.byId[$0]?.name.split(separator: " ").first }.map(String.init) ?? "Anyone"
     }
 
     private func dueText(_ p: ThreadPromise) -> String {

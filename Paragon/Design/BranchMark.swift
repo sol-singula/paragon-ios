@@ -9,6 +9,17 @@ struct Branch: Equatable {
     /// The letters on the solid mark: white, dark on Blackswan's white.
     var ink: Color = .white
 
+    /// The mark's fill, solid and bright (owner, 2026-12-28; the desktop's `Branch.mark`).
+    var mark: [Color] {
+        switch code {
+        case "SO": return [Color(hex: 0xFF8A1F), Color(hex: 0xE04400)]
+        case "JG": return [Color(hex: 0x3D94FF), Color(hex: 0x0B4DFF)]
+        case "SH": return [Color(hex: 0x2FD36B), Color(hex: 0x0A8F3C)]
+        case "BS": return [Color(hex: 0xFFFFFF), Color(hex: 0xD4D4D8)]
+        default: return [Color(hex: 0xA46BFF), Color(hex: 0x6A1FE8)]
+        }
+    }
+
     private static let purple = Color(hex: 0xA78BFA)
 
     static func of(_ brand: String?) -> Branch {
@@ -59,7 +70,7 @@ struct BranchMark: View {
             .font(.fig(size * (b.code.count > 2 ? 0.3 : 0.35), weight: .bold))
             .foregroundStyle(b.ink)
             .frame(width: size, height: size)
-            .background(Circle().fill(b.color))
+            .background(Circle().fill(LinearGradient(colors: b.mark, startPoint: .topLeading, endPoint: .bottomTrailing)))
             .accessibilityLabel(b.name)
     }
 }
