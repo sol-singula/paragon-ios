@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The desktop app's dark theme (web/src/index.css), colour for colour.
 enum Theme {
@@ -42,17 +43,44 @@ extension Color {
     }
 }
 
+/// Figtree, the font of solbuild.net and the desktop app (owner, 2026-12-28: "Switch to Figtree"; it was the system
+/// font). The files are in Fonts/ (UIAppFonts in project.yml). Its letters are drawn about 5% smaller than the system
+/// font's (x-height 0.50 against 0.526), so every size is scaled to read as it did.
+enum Figtree {
+    static let scale: CGFloat = 1.05
+
+    static func file(_ w: Font.Weight) -> String {
+        switch w {
+        case .medium: return "Figtree-Medium"
+        case .semibold: return "Figtree-SemiBold"
+        case .bold: return "Figtree-Bold"
+        case .heavy, .black: return "Figtree-ExtraBold"
+        default: return "Figtree-Regular"
+        }
+    }
+
+    /// For the bars UIKit draws.
+    static func uiFont(_ size: CGFloat, _ w: Font.Weight) -> UIFont {
+        UIFont(name: file(w), size: size * scale) ?? .systemFont(ofSize: size, weight: .semibold)
+    }
+}
+
 extension Font {
+    /// Words, in Figtree. Symbols (`Image(systemName:)`) keep `.system(size:)`.
+    static func fig(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .custom(Figtree.file(weight), fixedSize: size * Figtree.scale)
+    }
+
     /// The desktop's text-ui (14px) and text-meta (12px), on iOS's scale.
-    static let ui = Font.system(size: 15)
-    static let uiMedium = Font.system(size: 15, weight: .medium)
-    static let meta = Font.system(size: 12.5)
-    static let metaMedium = Font.system(size: 12.5, weight: .medium)
-    static let tag = Font.system(size: 10.5, weight: .semibold)
+    static let ui = Font.fig(15)
+    static let uiMedium = Font.fig(15, weight: .medium)
+    static let meta = Font.fig(12.5)
+    static let metaMedium = Font.fig(12.5, weight: .medium)
+    static let tag = Font.fig(10.5, weight: .semibold)
     /// The greeting over the inbox: the display face, 21 bold.
-    static let greeting = Font.system(size: 21, weight: .bold)
+    static let greeting = Font.fig(21, weight: .bold)
     /// A row's name.
-    static let name = Font.system(size: 15, weight: .semibold)
+    static let name = Font.fig(15, weight: .semibold)
 }
 
 /// A card on the canvas: the surface, a hairline, rounded 12.

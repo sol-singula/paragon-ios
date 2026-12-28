@@ -87,7 +87,7 @@ struct ContactPlanSection: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text("CONTACT PLAN")
-                    .font(.system(size: 11, weight: .semibold)).tracking(0.6)
+                    .font(.fig(11, weight: .semibold)).tracking(0.6)
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1).fixedSize()
                 if let u = p.updating { updating(u) }
@@ -113,7 +113,7 @@ struct ContactPlanSection: View {
                     AtlasFace(size: 13).padding(.top, 1)
                     (Text("After the texts (\(Self.ago(Date().timeIntervalSince(d))) ago). ").fontWeight(.medium).foregroundStyle(Theme.text)
                      + Text(e.summary + ".").foregroundStyle(Theme.secondary))
-                        .font(.system(size: 11.5)).multilineTextAlignment(.leading)
+                        .font(.fig(11.5)).multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,7 +140,7 @@ struct ContactPlanSection: View {
             }
             // No "Booked: …" note under an appointment row that says it already.
             if !items.isEmpty, !end.text.isEmpty, !(p.state == "booked" && items.contains(where: { $0.kind == "appointment" })) {
-                Text(end.text).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                Text(end.text).font(.fig(11)).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -152,7 +152,7 @@ struct ContactPlanSection: View {
             let words = "Texting" + (t.map { " · plan updates ~\($0)" } ?? "")
             HStack(spacing: 4) {
                 Image(systemName: "text.bubble").font(.system(size: 10, weight: .semibold))
-                Text(words).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                Text(words).font(.fig(11, weight: .medium)).lineLimit(1)
             }
             .foregroundStyle(Theme.muted)
             .accessibilityLabel(words)
@@ -165,7 +165,7 @@ struct ContactPlanSection: View {
         let words = why == "call" ? "Waiting for call notes" : why == "after_call" ? "Updating" : why == "settling" ? "Reading where the texts ended" : "Atlas is reading"
         return HStack(spacing: 4) {
             ProgressView().controlSize(.mini).tint(Theme.violet)
-            Text(words).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.violet).lineLimit(1)
+            Text(words).font(.fig(11, weight: .medium)).foregroundStyle(Theme.violet).lineLimit(1)
         }
         .accessibilityLabel(words)
     }
@@ -181,7 +181,7 @@ struct ContactPlanSection: View {
                     AtlasFace(size: 13).padding(.top, 1)
                     (Text("Plan updated \(Self.ago(age)) ago. ").fontWeight(.medium).foregroundStyle(Theme.text)
                      + Text(summary + ".").foregroundStyle(Theme.secondary))
-                        .font(.system(size: 11.5))
+                        .font(.fig(11.5))
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 2)
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(Theme.muted)
@@ -198,7 +198,7 @@ struct ContactPlanSection: View {
                             Text("\(n) Atlas plan \(n == 1 ? "touch" : "touches") skipped")
                         }
                     }
-                    .font(.system(size: 11.5)).foregroundStyle(Theme.muted)
+                    .font(.fig(11.5)).foregroundStyle(Theme.muted)
                     .padding(.leading, 19)
                 }
             }
@@ -228,7 +228,7 @@ struct ContactPlanSection: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 icon(it).frame(width: 16)
                 Text(it.title)
-                    .font(.system(size: 14, weight: highlight || it.kind == "appointment" ? .medium : .regular))
+                    .font(.fig(14, weight: highlight || it.kind == "appointment" ? .medium : .regular))
                     .foregroundStyle(projected ? Theme.secondary : Theme.text)
                     .lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 6)
@@ -238,7 +238,7 @@ struct ContactPlanSection: View {
                     .lineLimit(1).fixedSize()
             }
             if !sub.isEmpty {
-                Text(sub).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
+                Text(sub).font(.fig(11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
                     .padding(.leading, 24)
             }
         }
@@ -249,7 +249,7 @@ struct ContactPlanSection: View {
     }
 
     @ViewBuilder private func icon(_ it: ContactPlanItem) -> some View {
-        let s = Font.system(size: 12, weight: .semibold)
+        let s = Font.fig(12, weight: .semibold)
         switch it.kind {
         case "clock": Image(systemName: "clock").font(s).foregroundStyle(Theme.muted)
         case "appointment": Image(systemName: "calendar.badge.checkmark").font(s).foregroundStyle(Theme.muted)

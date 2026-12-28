@@ -42,7 +42,7 @@ struct TeamComposer: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(Theme.hover.opacity(0.7)))
             }
             if !options.isEmpty { mentionList }
-            if let error { Text(error).font(.system(size: 11)).foregroundStyle(Theme.rose).lineLimit(2) }
+            if let error { Text(error).font(.fig(11)).foregroundStyle(Theme.rose).lineLimit(2) }
             if !pending.isEmpty { tray }
             HStack(alignment: .bottom, spacing: 4) {
                 Button { picking = true } label: {
@@ -50,7 +50,7 @@ struct TeamComposer: View {
                 }
                 .accessibilityLabel("Add photos or GIFs")
                 Button { gifs = true } label: {
-                    Text("GIF").font(.system(size: 11, weight: .heavy)).foregroundStyle(Theme.secondary)
+                    Text("GIF").font(.fig(11, weight: .heavy)).foregroundStyle(Theme.secondary)
                         .frame(width: 32, height: 36)
                 }
                 .accessibilityLabel("GIFs")
@@ -127,14 +127,14 @@ struct TeamComposer: View {
                 Button { pick(o) } label: {
                     HStack(spacing: 8) {
                         if o.id == "*" {
-                            Text("@").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.secondary)
+                            Text("@").font(.fig(12, weight: .bold)).foregroundStyle(Theme.secondary)
                                 .frame(width: 26, height: 26).background(Circle().fill(Theme.hover))
                         } else {
                             MemberFace(id: o.id, name: o.label, url: model.photo(o.id), size: 26, ring: Theme.card)
                         }
                         Text(o.label).font(.ui).foregroundStyle(Theme.text).lineLimit(1)
                         Spacer(minLength: 4)
-                        if let s = o.sub { Text(s).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1) }
+                        if let s = o.sub { Text(s).font(.fig(11)).foregroundStyle(Theme.muted).lineLimit(1) }
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .contentShape(Rectangle())

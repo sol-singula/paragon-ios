@@ -62,9 +62,9 @@ struct TeamMessageRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 if !compact {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(model.name(m.author)).font(.system(size: 14, weight: .bold))
+                        Text(model.name(m.author)).font(.fig(14, weight: .bold))
                             .foregroundStyle(m.author == "atlas" ? Color(hex: 0xA78BFA) : Theme.text)
-                        Text(time(m.createdAt)).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Text(time(m.createdAt)).font(.fig(11)).foregroundStyle(Theme.muted)
                     }
                 }
                 if let r = m.replyTo {
@@ -82,7 +82,7 @@ struct TeamMessageRow: View {
                     AtlasEventCard(e: e)
                 } else if !m.body.isEmpty {
                     (Text(TeamRichText.render(m.body, meId: meId))
-                     + Text(m.editedAt != nil ? "  (edited)" : "").font(.system(size: 11)).foregroundColor(Theme.muted))
+                     + Text(m.editedAt != nil ? "  (edited)" : "").font(.fig(11)).foregroundColor(Theme.muted))
                         .font(.ui).foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .tint(Theme.cyan)
@@ -112,8 +112,8 @@ struct TeamMessageRow: View {
                 let me = r.by.contains(meId)
                 Button { react(r.emoji) } label: {
                     HStack(spacing: 4) {
-                        Text(r.emoji).font(.system(size: 13))
-                        Text("\(r.by.count)").font(.system(size: 12)).monospacedDigit()
+                        Text(r.emoji).font(.fig(13))
+                        Text("\(r.by.count)").font(.fig(12)).monospacedDigit()
                     }
                     .foregroundStyle(me ? Theme.text : Theme.secondary)
                     .padding(.horizontal, 7).frame(height: 24)
@@ -251,7 +251,7 @@ enum TeamRichText {
                 // message that names me is also lit as a whole row.
                 out[ar][FG.self] = id == "atlas" ? Color(hex: 0xA78BFA) : Theme.cyan
                 out[ar][BG.self] = id == "atlas" ? Theme.violet.opacity(0.15) : Theme.cyan.opacity(0.12)
-                out[ar][FontKey.self] = .system(size: 15, weight: .medium)
+                out[ar][FontKey.self] = .fig(15, weight: .medium)
                 i = hit.0
             } else {
                 i = after

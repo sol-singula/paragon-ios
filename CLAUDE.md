@@ -546,3 +546,6 @@ and in ryans, he sees no conversations even though he's logged in correctly."
   the list is lives in `Place`, not in state, so a scrolled frame redraws nothing. Earlier messages load at the top after
   the open, keeping your place; someone reading back is never moved and gets a **New messages** button.
 - **Signed / Viewed flags** wrap whole under their label on a phone instead of one cut line.
+- **Figtree** (owner: "Switch to Figtree"), also in build 59: words use `.fig(size, weight:)` (or `.ui`, `.meta`, `.name`
+  …), never `.system(size:)`, which stays for symbols and the monospaced keypad. Files in `Fonts/`, one per weight.
+  Sizes are scaled 1.05 so text reads as large as before.

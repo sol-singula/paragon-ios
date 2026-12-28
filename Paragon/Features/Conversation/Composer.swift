@@ -60,7 +60,7 @@ struct Composer: View {
         VStack(spacing: 0) {
             if blocked == nil, let label {
                 // "Sends as Solara · Utah", centred over the composer.
-                Text(Self.sendsAs(label)).font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text(Self.sendsAs(label)).font(.fig(11)).foregroundStyle(Theme.muted).lineLimit(1)
                     .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 5)
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -73,7 +73,7 @@ struct Composer: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 6)
                 } else {
-                    if let error { Text(error).font(.system(size: 11)).foregroundStyle(Theme.rose).lineLimit(2) }
+                    if let error { Text(error).font(.fig(11)).foregroundStyle(Theme.rose).lineLimit(2) }
                     if !files.isEmpty { tray }
                     if dictation.state != .idle { listening }
                     HStack(alignment: .bottom, spacing: 6) {
@@ -177,7 +177,7 @@ struct Composer: View {
                 case .recording:
                     HStack(spacing: 4) {
                         Image(systemName: "stop.fill").font(.system(size: 10, weight: .bold))
-                        Text(Dictation.clock(dictation.seconds)).font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                        Text(Dictation.clock(dictation.seconds)).font(.fig(12, weight: .semibold)).monospacedDigit()
                     }
                     .foregroundStyle(.white).padding(.horizontal, 10).frame(height: 34)
                     .background(Capsule().fill(Theme.rose))
@@ -198,11 +198,11 @@ struct Composer: View {
         HStack(spacing: 8) {
             if dictation.state == .recording {
                 Circle().fill(Theme.rose).frame(width: 8, height: 8)
-                Text("Listening").font(.meta.weight(.semibold)).foregroundStyle(Theme.text)
+                Text("Listening").font(.fig(12.5, weight: .semibold)).foregroundStyle(Theme.text)
                 Text(Dictation.clock(dictation.seconds)).font(.meta).monospacedDigit().foregroundStyle(Theme.muted)
                 Spacer()
                 Button("Cancel") { dictation.cancel() }.font(.meta).foregroundStyle(Theme.muted)
-                Button("Done") { finishDictation() }.font(.meta.weight(.semibold)).foregroundStyle(Theme.teal)
+                Button("Done") { finishDictation() }.font(.fig(12.5, weight: .semibold)).foregroundStyle(Theme.teal)
             } else {
                 ProgressView().controlSize(.small).tint(Theme.teal)
                 Text("Turning it into text…").font(.meta).foregroundStyle(Theme.muted)
@@ -239,7 +239,7 @@ struct Composer: View {
                             else {
                                 VStack(spacing: 4) {
                                     Image(systemName: "doc.fill").foregroundStyle(Theme.secondary)
-                                    Text(f.name).font(.system(size: 9)).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center)
+                                    Text(f.name).font(.fig(9)).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.center)
                                 }.padding(4)
                             }
                         }
@@ -399,7 +399,7 @@ struct EmojiGrid: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(38), spacing: 2), count: 6), spacing: 2) {
             ForEach(emoji, id: \.self) { e in
-                Button { pick(e) } label: { Text(e).font(.system(size: 24)).frame(width: 38, height: 38) }
+                Button { pick(e) } label: { Text(e).font(.fig(24)).frame(width: 38, height: 38) }
                     .buttonStyle(.plain)
             }
         }

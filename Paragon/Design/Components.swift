@@ -9,7 +9,7 @@ struct Initials: View {
         let parts = name.split(separator: " ").prefix(2)
         let letters = parts.compactMap { $0.first }.map(String.init).joined().uppercased()
         Text(letters.isEmpty ? "?" : letters)
-            .font(.system(size: size * 0.38, weight: .semibold))
+            .font(.fig(size * 0.38, weight: .semibold))
             .foregroundStyle(Theme.secondary)
             .frame(width: size, height: size)
             .background(Circle().fill(Theme.hover))
@@ -43,7 +43,7 @@ struct Segmented<T: Hashable>: View {
                 let on = selection == opt.0
                 Button { selection = opt.0 } label: {
                     HStack(spacing: 5) {
-                        Text(opt.1).font(.system(size: 13, weight: on ? .semibold : .regular)).lineLimit(1)
+                        Text(opt.1).font(.fig(13, weight: on ? .semibold : .regular)).lineLimit(1)
                         if let b = badge(opt.0) { b }
                     }
                     .foregroundStyle(on ? Theme.text : Theme.muted)
@@ -78,7 +78,7 @@ struct SectionLabel: View {
             Spacer(minLength: 8)
             if let trailing { Text(trailing).monospacedDigit() }
         }
-        .font(.system(size: 10.5, weight: .semibold))
+        .font(.fig(10.5, weight: .semibold))
         .tracking(0.63)
         .foregroundStyle(Theme.muted)
         .textCase(nil)
@@ -95,7 +95,7 @@ struct TopBar<Leading: View, Trailing: View>: View {
     var body: some View {
         ZStack {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.fig(17, weight: .semibold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -106,7 +106,7 @@ struct TopBar<Leading: View, Trailing: View>: View {
                 trailing
             }
         }
-        .font(.system(size: 18))
+        .font(.fig(18))
         .tint(Theme.secondary)
         .foregroundStyle(Theme.secondary)
         .frame(height: 44)
@@ -145,7 +145,7 @@ struct SearchField: View {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.muted)
                 TextField("", text: $text, prompt: Text(prompt).foregroundStyle(Theme.muted))
-                    .font(.system(size: 16))
+                    .font(.fig(16))
                     .foregroundStyle(Theme.text)
                     .focused($focused)
                     .autocorrectionDisabled()
@@ -173,7 +173,7 @@ struct SearchField: View {
 
             if focused || !text.isEmpty {
                 Button("Cancel") { text = ""; focused = false }
-                    .font(.system(size: 16))
+                    .font(.fig(16))
                     .foregroundStyle(Theme.teal)
                     .buttonStyle(.plain)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -198,7 +198,7 @@ struct PillButton: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .semibold)) }
-                if !label.isEmpty { Text(label).font(.system(size: 13, weight: .semibold)).lineLimit(1) }
+                if !label.isEmpty { Text(label).font(.fig(13, weight: .semibold)).lineLimit(1) }
             }
             .foregroundStyle(tone == .call ? Theme.green : Theme.text)
             .padding(.horizontal, 10).frame(height: 30)
@@ -217,7 +217,7 @@ struct CountBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold))
+            .font(.fig(11, weight: .bold))
             .monospacedDigit()
             .foregroundStyle(quiet ? Theme.secondary : .white)
             .padding(.horizontal, 6).frame(minWidth: 20, minHeight: 18)

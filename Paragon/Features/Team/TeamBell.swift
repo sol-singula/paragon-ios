@@ -161,7 +161,7 @@ struct QuietHoursEditor: View {
                         if sel { ds.removeAll { $0 == d.0 } } else { ds.append(d.0); ds.sort() }
                         put(TeamQuiet(start: q.start, end: q.end, days: ds))
                     } label: {
-                        Text(d.1).font(.system(size: 12, weight: .medium))
+                        Text(d.1).font(.fig(12, weight: .medium))
                             .foregroundStyle(sel ? Theme.text : Theme.muted)
                             .frame(width: 32, height: 32)
                             .background(RoundedRectangle(cornerRadius: 7).fill(sel ? Theme.cyan.opacity(0.12) : .clear))

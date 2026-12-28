@@ -32,11 +32,11 @@ struct CallScreen: View {
                     // rings, green once connected, a bright streak running round.
                     BranchMark(brand: a.brand, size: 84)
                         .overlay { OrbitRing(live: a.phase == .connected, lineWidth: 3).padding(-9) }
-                    Text(a.name).font(.system(size: 28, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(a.name).font(.fig(28, weight: .semibold)).foregroundStyle(Theme.text)
                         .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 18).padding(.horizontal, 24)
                     if a.brand != nil && !BranchMember.on { Text(Branch.of(a.brand).name).font(.ui).foregroundStyle(Theme.secondary).padding(.top, 4) }
                     // The line on the call, small (the one they dialed on a call in).
-                    if let line = a.line, !BranchMember.on { Text(line).font(.system(size: 12)).foregroundStyle(Theme.secondary.opacity(0.8)).padding(.top, 1) }
+                    if let line = a.line, !BranchMember.on { Text(line).font(.fig(12)).foregroundStyle(Theme.secondary.opacity(0.8)).padding(.top, 1) }
                     CallClock(active: a).padding(.top, 10)
                     if !keypad { factsCard(a).padding(.top, 14).padding(.horizontal, 24) }
                     if keypad {
@@ -121,7 +121,7 @@ struct CallScreen: View {
                 if !on.isEmpty {
                     FactLine(label: "With", value: Self.withText(on))
                     ForEach(on) { p in PersonLine(person: p) { calls.remove(p) } }
-                    Text("If you leave, the others stay on.").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                    Text("If you leave, the others stay on.").font(.fig(11)).foregroundStyle(Theme.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,8 +167,8 @@ private struct FactLine: View {
     let value: String
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(label).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-            Text(value).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(2)
+            Text(label).font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text)
+            Text(value).font(.fig(13)).foregroundStyle(Theme.secondary).lineLimit(2)
         }
     }
 }
@@ -179,9 +179,9 @@ private struct PersonLine: View {
     var body: some View {
         let joining = person.status == "joining"
         HStack(spacing: 8) {
-            Text(person.name).font(.system(size: 13)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(person.name).font(.fig(13)).foregroundStyle(Theme.text).lineLimit(1)
             Spacer()
-            Text(joining ? "Joining…" : "Talking").font(.system(size: 12)).foregroundStyle(joining ? Theme.amber : Theme.secondary)
+            Text(joining ? "Joining…" : "Talking").font(.fig(12)).foregroundStyle(joining ? Theme.amber : Theme.secondary)
             if !person.key.hasPrefix("tmp-") {
                 Button(action: remove) { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
                     .buttonStyle(.plain).accessibilityLabel("Take \(person.name) off the call")
@@ -316,16 +316,16 @@ private struct ListenScreen: View {
             }
             .overlay { Circle().strokeBorder(Theme.violet.opacity(active.phase == .connected ? 0.9 : 0.4), lineWidth: 3).padding(-9) }
             Text(active.phase == .connected ? "Sitting in" : "Joining quietly…")
-                .font(.system(size: 13, weight: .semibold)).tracking(0.6).textCase(.uppercase)
+                .font(.fig(13, weight: .semibold)).tracking(0.6).textCase(.uppercase)
                 .foregroundStyle(Theme.violet).padding(.top, 22)
             Text(active.listenWith.map { "\(first) with \($0)" } ?? "\(first)'s call")
-                .font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.text)
+                .font(.fig(26, weight: .semibold)).foregroundStyle(Theme.text)
                 .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 6).padding(.horizontal, 24)
             if active.phase == .connected { CallClock(active: active).padding(.top, 10) }
             if let job = facts?.job {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("Job").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                    Text(job).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(2)
+                    Text("Job").font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(job).font(.fig(13)).foregroundStyle(Theme.secondary).lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12).padding(.vertical, 10)
@@ -335,7 +335,7 @@ private struct ListenScreen: View {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "mic.slash.fill").font(.system(size: 12))
                 Text("Listening only. Your microphone never reaches the call, and neither of them knows you are here.")
-                    .font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
+                    .font(.fig(13)).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(Theme.secondary)
             .padding(.top, 16).padding(.horizontal, 32)
@@ -356,7 +356,7 @@ private struct ListenScreen: View {
             Button { calls.end() } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "headphones").font(.system(size: 16, weight: .semibold))
-                    Text("Stop listening").font(.system(size: 17, weight: .semibold))
+                    Text("Stop listening").font(.fig(17, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity).frame(height: 54)
@@ -375,7 +375,7 @@ struct CallClock: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            Text(text(ctx.date)).font(.system(size: 16, weight: .medium)).monospacedDigit()
+            Text(text(ctx.date)).font(.fig(16, weight: .medium)).monospacedDigit()
                 .foregroundStyle(active.phase == .connected ? Theme.cyan : Theme.secondary)
         }
     }
@@ -424,7 +424,7 @@ private struct Keypad: View {
                 HStack(spacing: 22) {
                     ForEach(row, id: \.self) { d in
                         Button { tap(d) } label: {
-                            Text(d).font(.system(size: 26)).foregroundStyle(Theme.text)
+                            Text(d).font(.fig(26)).foregroundStyle(Theme.text)
                                 .frame(width: 62, height: 62).background(Circle().fill(Color.white.opacity(0.1)))
                         }
                         .buttonStyle(.plain)

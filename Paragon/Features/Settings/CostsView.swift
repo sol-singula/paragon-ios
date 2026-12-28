@@ -35,8 +35,8 @@ struct CostsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .lastTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Thinking today").font(.system(size: 11)).foregroundStyle(Theme.muted)
-                                Text(usd(today)).font(.system(size: 26, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.text)
+                                Text("Thinking today").font(.fig(11)).foregroundStyle(Theme.muted)
+                                Text(usd(today)).font(.fig(26, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.text)
                             }
                             Spacer()
                             Text("of \(usd(budget, 0)) a day").font(.meta).foregroundStyle(Theme.muted)
@@ -49,7 +49,7 @@ struct CostsView: View {
                         }
                         .frame(height: 6)
                         Text("\(Int((pct * 100).rounded()))% of the daily budget. At the budget Atlas stops reading until tomorrow.")
-                            .font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            .font(.fig(11)).foregroundStyle(Theme.muted)
                     }
                     .padding(.vertical, 4)
                 }
@@ -132,7 +132,7 @@ struct CostsView: View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.ui).foregroundStyle(color).lineLimit(1)
-                if let sub { Text(sub).font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                if let sub { Text(sub).font(.fig(11)).foregroundStyle(Theme.muted) }
             }
             Spacer()
             Text(value).font(.ui).monospacedDigit().foregroundStyle(Theme.text)
@@ -142,7 +142,7 @@ struct CostsView: View {
     private func legend(_ t: String, _ c: Color) -> some View {
         HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: 2).fill(c).frame(width: 8, height: 8)
-            Text(t).font(.system(size: 11)).foregroundStyle(Theme.muted)
+            Text(t).font(.fig(11)).foregroundStyle(Theme.muted)
         }
     }
 

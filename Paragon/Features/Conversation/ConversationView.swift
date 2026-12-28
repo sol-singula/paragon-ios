@@ -181,7 +181,7 @@ struct ConversationView: View {
     }
 
     private func bannerTag(_ s: String) -> some View {
-        Text(s).font(.system(size: 11, weight: .medium)).foregroundStyle(.white).lineLimit(1)
+        Text(s).font(.fig(11, weight: .medium)).foregroundStyle(.white).lineLimit(1)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(RoundedRectangle(cornerRadius: 5).fill(.black.opacity(0.45)))
     }
@@ -365,7 +365,7 @@ struct ConversationHeader: View {
             }
             if twins.count > 3 { Text("+\(twins.count - 3)").layoutPriority(1) }
         }
-        .font(.system(size: 12))
+        .font(.fig(12))
         .foregroundStyle(Theme.amber)
         .lineLimit(1)
         .accessibilityElement(children: .contain)
@@ -394,9 +394,9 @@ struct ConversationHeader: View {
             else if threads.count > 1, let pickThread { BranchStackMenu(threads: threads, openId: openThread, pick: pickThread) }
             else { PersonMark(personId: personId, name: name, brand: brand, size: 28) }
             VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(name).font(.fig(16, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle).font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text(subtitle).font(.fig(12)).foregroundStyle(Theme.muted).lineLimit(1)
                 }
                 if let onPhone { OnThePhoneLine(member: onPhone) }
                 if let typing { TypingLine(text: typing) }

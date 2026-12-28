@@ -34,10 +34,10 @@ struct SearchHitRow: View {
                         HStack(spacing: 5) {
                             let sub = neverTexted ? "No texts yet" : hit.secondary
                             if let sub, !sub.isEmpty {
-                                Text(sub).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.tail)
+                                Text(sub).font(.fig(14)).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.tail)
                             }
                             if let s = hit.status, !s.isEmpty {
-                                if let sub, !sub.isEmpty { Text("·").font(.system(size: 14)).foregroundStyle(Theme.muted) }
+                                if let sub, !sub.isEmpty { Text("·").font(.fig(14)).foregroundStyle(Theme.muted) }
                                 StatusChip(name: s, color: StatusChip.color(hit.statusColor)).layoutPriority(1)
                             }
                         }

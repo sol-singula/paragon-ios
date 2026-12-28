@@ -14,7 +14,7 @@ struct OnThePhoneStrip: View {
         if !on.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(on.count) on the phone")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.fig(11, weight: .semibold))
                     .tracking(0.6)
                     .textCase(.uppercase)
                     .foregroundStyle(Color(hex: 0xE5484D))
@@ -45,11 +45,11 @@ struct OnThePhoneChip: View {
             Face(name: member.name, url: member.photoUrl, size: 30)
                 .presence(onCall: true, online: true, size: 30, ring: Theme.panel)
             VStack(alignment: .leading, spacing: 1) {
-                Text(first).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
+                Text(first).font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
                     let clock = CallSpan.text(since: member.callStartedAt, now: ctx.date)
                     Text(member.callWith.map { "with \($0) · \(clock)" } ?? clock)
-                        .font(.system(size: 12)).monospacedDigit()
+                        .font(.fig(12)).monospacedDigit()
                         .foregroundStyle(Theme.secondary).lineLimit(1)
                 }
             }
@@ -99,7 +99,7 @@ struct OnThePhoneLine: View {
                 Text("\(member.name) is on the phone with them · \(CallSpan.text(since: member.callStartedAt, now: ctx.date))")
                     .monospacedDigit().lineLimit(1)
             }
-            .font(.system(size: 12, weight: .medium))
+            .font(.fig(12, weight: .medium))
             .foregroundStyle(Color(hex: 0xE5484D))
         }
         .accessibilityElement(children: .combine)
@@ -123,7 +123,7 @@ struct TypingLine: View {
                 }
                 .accessibilityHidden(true)
             }
-            .font(.system(size: size))
+            .font(.fig(size))
             .foregroundStyle(Theme.cyan)
         }
         .accessibilityElement(children: .combine)

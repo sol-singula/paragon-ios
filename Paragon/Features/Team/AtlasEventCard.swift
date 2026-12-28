@@ -95,7 +95,7 @@ struct AtlasEventCard: View {
         let v = m ? money(abs(d)) : "\(Int(abs(d)))"
         let s = d > 0 ? "▲\(v)" : d < 0 ? "▼\(v)" : "="
         let c = d > 0 ? Color(hex: 0x10B981) : d < 0 ? Theme.rose : Theme.muted
-        return Text((lead ? " " : "") + s).font(.system(size: 12)).foregroundColor(c)
+        return Text((lead ? " " : "") + s).font(.fig(12)).foregroundColor(c)
     }
 
     private func bar<C: View>(_ color: Color, @ViewBuilder _ content: () -> C) -> some View {
@@ -111,10 +111,10 @@ struct AtlasEventCard: View {
         let mostCalls = rows.map(\.calls).max() ?? 0, mostTexts = rows.map(\.texts).max() ?? 0, mostAppts = rows.map(\.appts).max() ?? 0
         return bar(Self.violet) {
             HStack(spacing: 10) {
-                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.ui.weight(.semibold)).foregroundStyle(Self.violet)
+                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.fig(15, weight: .semibold)).foregroundStyle(Self.violet)
                 ForEach(tabs, id: \.self) { t in
                     Button { tab = t } label: {
-                        Text(["Day", "Week", "Month"][t]).font(.system(size: 12, weight: .medium))
+                        Text(["Day", "Week", "Month"][t]).font(.fig(12, weight: .medium))
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(tab == t ? Self.violet.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 4))
                             .foregroundStyle(tab == t ? Self.violet : Theme.muted)
@@ -138,7 +138,7 @@ struct AtlasEventCard: View {
                       Text("\(p.label ?? ""): \(money(p.sold)) · \(p.signed) signed · \(p.appts) appts · \(p.calls) calls · \(p.texts) texts").foregroundColor(Theme.muted))
             }
             if !rows.isEmpty {
-                Text("Leaderboard").font(.ui.weight(.semibold)).foregroundStyle(Theme.text).padding(.top, 8)
+                Text("Leaderboard").font(.fig(15, weight: .semibold)).foregroundStyle(Theme.text).padding(.top, 8)
                 ScrollView(.horizontal, showsIndicators: false) {
                     Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 6) {
                         GridRow {
@@ -147,7 +147,7 @@ struct AtlasEventCard: View {
                             Text("Sold"); Text("Signed"); Text("Appts  ").gridColumnAlignment(.trailing)
                             Text("Calls  "); Text("Talk"); Text("Texts  ")
                             if b.prev != nil { Text("vs \(b.vs == "yesterday" ? "yday" : b.vs ?? "")") }
-                        }.font(.system(size: 12)).foregroundStyle(Theme.muted)
+                        }.font(.fig(12)).foregroundStyle(Theme.muted)
                         ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
                             GridRow {
                                 Text(i < 3 ? Self.medals[i] : "\(i + 1)").foregroundStyle(Theme.muted)
@@ -165,7 +165,7 @@ struct AtlasEventCard: View {
                 }
             }
             Text("Ranked by sold, then signed, then calls and texts. 📞 most calls · 💬 most texts · 🔥 most appointments\(footnote(b))")
-                .font(.system(size: 11)).foregroundStyle(Theme.muted).padding(.top, 2)
+                .font(.fig(11)).foregroundStyle(Theme.muted).padding(.top, 2)
         }
     }
 
@@ -173,7 +173,7 @@ struct AtlasEventCard: View {
     private func badge(_ n: String, _ e: String?) -> some View {
         HStack(spacing: 2) {
             Text(n).foregroundStyle(Theme.text)
-            Text(e ?? "").font(.system(size: 12)).frame(width: 18, alignment: .leading)
+            Text(e ?? "").font(.fig(12)).frame(width: 18, alignment: .leading)
         }
     }
 }
@@ -202,12 +202,12 @@ struct AtlasFlag: View {
         layout {
             HStack(spacing: 4) {
                 Image(systemName: kind.icon).font(.system(size: 12, weight: .bold))
-                Text(kind.title).font(.system(size: 13, weight: .semibold))
+                Text(kind.title).font(.fig(13, weight: .semibold))
             }
             .foregroundStyle(kind.label)
             .fixedSize()
             details
-                .font(.system(size: 13)).foregroundColor(Theme.text)
+                .font(.fig(13)).foregroundColor(Theme.text)
                 .lineLimit(stacked ? nil : 1).truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
                 .monospacedDigit()
@@ -273,7 +273,7 @@ struct OutlinedLabel: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: icon).font(.system(size: 14))
-            if let title { Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1) }
+            if let title { Text(title).font(.fig(12, weight: .semibold)).lineLimit(1) }
         }
         .fixedSize()
     }

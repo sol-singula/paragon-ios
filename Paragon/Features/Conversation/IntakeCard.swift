@@ -675,7 +675,7 @@ private struct IntakeForm: View {
             AtlasFace(size: 14).padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(title).font(.fig(14, weight: .semibold)).foregroundStyle(Theme.text)
                     Text("Ready").font(.meta).foregroundStyle(intakeGreen)
                 }
                 if let sum = p.summary, !sum.isEmpty { Text(sum).font(.meta).foregroundStyle(Theme.secondary) }
@@ -812,7 +812,7 @@ private struct IntakeForm: View {
                     Toggle(isOn: textBinding(r.key)) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(r.label).font(.meta).foregroundStyle(Theme.text)
-                            Text("Sends \(r.when)").font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            Text("Sends \(r.when)").font(.fig(11)).foregroundStyle(Theme.muted)
                         }
                     }
                     .tint(intakeGreen)
@@ -885,7 +885,7 @@ private struct IntakeForm: View {
             HStack(spacing: 10) {
                 Button { Task { await run() } } label: {
                     Text(lead != nil ? (s.book ? "Book it" : "Done") : s.book ? "Add to Nexus & book" : "Add to Nexus")
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                        .font(.fig(14, weight: .semibold)).foregroundStyle(.white)
                         .padding(.horizontal, 14).frame(height: 34)
                         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(intakeGreen))
                 }
@@ -925,7 +925,7 @@ private struct IntakeForm: View {
     // MARK: Pieces
 
     private func columnTitle(_ t: String) -> some View {
-        Text(t.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(0.6).foregroundStyle(Theme.muted)
+        Text(t.uppercased()).font(.fig(11, weight: .semibold)).tracking(0.6).foregroundStyle(Theme.muted)
     }
 
     private func chip(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {

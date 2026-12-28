@@ -43,7 +43,7 @@ struct BranchMark: View {
         // a plain grey mark, numbered when there are several.
         if BranchMember.on {
             Text(n.map { String($0) } ?? "")
-                .font(.system(size: size * 0.38, weight: .semibold))
+                .font(.fig(size * 0.38, weight: .semibold))
                 .foregroundStyle(Theme.secondary)
                 .frame(width: size, height: size)
                 .background(Circle().fill(Theme.hover))
@@ -56,7 +56,7 @@ struct BranchMark: View {
     private var mark: some View {
         let b = Branch.of(brand)
         return Text(b.code)
-            .font(.system(size: size * (b.code.count > 2 ? 0.3 : 0.35), weight: .bold))
+            .font(.fig(size * (b.code.count > 2 ? 0.3 : 0.35), weight: .bold))
             .foregroundStyle(b.ink)
             .frame(width: size, height: size)
             .background(Circle().fill(b.color))

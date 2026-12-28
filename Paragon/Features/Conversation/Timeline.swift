@@ -159,7 +159,7 @@ private struct DayDivider: View {
     var body: some View {
         let d = Stamp.date(at)
         let label = d.map { Calendar.current.isDateInToday($0) ? "Today" : Calendar.current.isDateInYesterday($0) ? "Yesterday" : Self.f.string(from: $0) } ?? ""
-        Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.muted).padding(.vertical, 6)
+        Text(label).font(.fig(11, weight: .medium)).foregroundStyle(Theme.muted).padding(.vertical, 6)
     }
 }
 
@@ -242,19 +242,19 @@ struct TextBubble: View {
                 HStack(spacing: 4) {
                     if atlas { AtlasRing(size: 10) }
                     if failed { FaultChip(fault: e.failure?.fault ?? "unknown") }
-                    Text(meta).font(.system(size: 11)).foregroundStyle(failed ? Theme.rose : Theme.muted)
+                    Text(meta).font(.fig(11)).foregroundStyle(failed ? Theme.rose : Theme.muted)
                 }
                 .padding(.horizontal, 2)
                 if failed {
                     // Why it did not deliver and what to do (owner, 2026-12-14).
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(e.failure?.reason ?? "The carrier did not deliver it")
-                            .font(.system(size: 11)).foregroundStyle(Theme.text)
+                            .font(.fig(11)).foregroundStyle(Theme.text)
                         if let fix = e.failure?.fix {
-                            Text(fix).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                            Text(fix).font(.fig(11)).foregroundStyle(Theme.muted)
                         }
                         if let code = e.failure?.code {
-                            Text("Carrier error \(code)").font(.system(size: 10)).foregroundStyle(Theme.muted.opacity(0.8))
+                            Text("Carrier error \(code)").font(.fig(10)).foregroundStyle(Theme.muted.opacity(0.8))
                         }
                     }
                     .multilineTextAlignment(.trailing)
@@ -313,7 +313,7 @@ struct FaultChip: View {
     var body: some View {
         let (label, color): (String, Color) = fault == "theirs" ? ("THEIR SIDE", Theme.amber)
             : fault == "ours" ? ("OUR SIDE", Theme.rose) : ("UNKNOWN", Theme.muted)
-        Text(label).font(.system(size: 9, weight: .bold)).tracking(0.4)
+        Text(label).font(.fig(9, weight: .bold)).tracking(0.4)
             .foregroundStyle(color)
             .padding(.horizontal, 5).padding(.vertical, 1.5)
             .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
@@ -374,9 +374,9 @@ struct PendingBubble: View {
                     Button("Delete", role: .destructive) { Outbox.shared.delete(item) }
                 } message: { Text("It was never sent.") }
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(meta).font(.system(size: 11)).foregroundStyle(failed ? Theme.rose : Theme.muted)
+                    Text(meta).font(.fig(11)).foregroundStyle(failed ? Theme.rose : Theme.muted)
                     if let r = item.reason {
-                        Text(r).font(.system(size: 11)).foregroundStyle(Theme.rose.opacity(0.85))
+                        Text(r).font(.fig(11)).foregroundStyle(Theme.rose.opacity(0.85))
                             .multilineTextAlignment(.trailing).lineLimit(3)
                     }
                 }
@@ -501,7 +501,7 @@ struct ReactBar: View {
             if canReact {
                 ForEach(Reactions.quick, id: \.self) { emoji in
                     Button { pick(emoji) } label: {
-                        Text(emoji).font(.system(size: 24)).frame(width: 40, height: 40)
+                        Text(emoji).font(.fig(24)).frame(width: 40, height: 40)
                     }
                     .buttonStyle(ReactKey())
                     .accessibilityLabel("React \(emoji)")
@@ -610,9 +610,9 @@ struct ReactionLine: View {
         let who = ours ? (e.by?.split(separator: " ").first.map(String.init) ?? "We") : "They"
         let what = reaction.removed ? "removed a reaction from" : "reacted to"
         HStack(spacing: 4) {
-            if !reaction.emoji.isEmpty { Text(reaction.emoji).font(.system(size: 15)) }
+            if !reaction.emoji.isEmpty { Text(reaction.emoji).font(.fig(15)) }
             Text("\(who) \(what) \u{201C}\(Reactions.short(reaction.quote))\u{201D} · \(Stamp.exact(e.at))")
-                .font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(2)
+                .font(.fig(12)).foregroundStyle(Theme.muted).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: ours ? .trailing : .leading)
         .padding(.horizontal, 4).padding(.vertical, 2)

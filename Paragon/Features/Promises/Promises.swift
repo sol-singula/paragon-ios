@@ -85,11 +85,11 @@ struct ToastView: View {
                 HStack(spacing: 7) {
                     Image(systemName: toast.isError ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
                         .foregroundStyle(toast.isError ? Theme.rose : Theme.teal)
-                    Text(t).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.text)
+                    Text(t).font(.fig(13.5, weight: .medium)).foregroundStyle(Theme.text)
                         .lineLimit(2).multilineTextAlignment(.leading)
                     if let label = toast.actionLabel {
                         Button(label) { toast.runAction() }
-                            .font(.system(size: 13.5, weight: .semibold))
+                            .font(.fig(13.5, weight: .semibold))
                             .foregroundStyle(Theme.teal)
                             .padding(.leading, 4)
                     }
@@ -602,8 +602,8 @@ struct PromiseSheet: View {
                         let h = PromiseTimes.head(g, all)
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(h.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.text)
-                                if !h.date.isEmpty { Text(h.date).font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                                Text(h.name).font(.fig(12.5, weight: .semibold)).foregroundStyle(Theme.text)
+                                if !h.date.isEmpty { Text(h.date).font(.fig(11)).foregroundStyle(Theme.muted) }
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .padding(.horizontal, 6).padding(.bottom, 4)
@@ -636,9 +636,9 @@ struct PromiseSheet: View {
         let tint = vagueOne ? Theme.violet : Theme.teal
         return Button { pick(c) } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(c.label).font(.system(size: 12.5, weight: .semibold)).lineLimit(2)
+                Text(c.label).font(.fig(12.5, weight: .semibold)).lineLimit(2)
                     .foregroundStyle(off ? Theme.muted : (on ? tint : Theme.text))
-                Text(PromiseTimes.time(c, off: off)).font(.system(size: 11)).monospacedDigit().lineLimit(1)
+                Text(PromiseTimes.time(c, off: off)).font(.fig(11)).monospacedDigit().lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .foregroundStyle(on ? Theme.text : Theme.muted)
             }
@@ -676,7 +676,7 @@ struct PromiseSheet: View {
                 Button { withAnimation(.snappy) { showOther = true } } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "calendar.badge.clock").font(.system(size: 13))
-                        Text("Another date and time").font(.system(size: 13, weight: .medium))
+                        Text("Another date and time").font(.fig(13, weight: .medium))
                     }
                     .foregroundStyle(Theme.secondary)
                     .padding(.horizontal, 12).frame(height: 36)
@@ -697,7 +697,7 @@ struct PromiseSheet: View {
                     ForEach(Self.vagueChips, id: \.hint) { c in
                         let on = vague == c.hint
                         Button { vague = c.hint } label: {
-                            Text(c.label).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                            Text(c.label).font(.fig(13, weight: .medium)).lineLimit(1)
                                 .foregroundStyle(on ? Theme.violet : Theme.text)
                                 .padding(.horizontal, 10).frame(height: 32)
                                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(on ? Theme.violet.opacity(0.16) : Theme.hover))
@@ -727,7 +727,7 @@ struct PromiseSheet: View {
                 ForEach(chips) { c in
                     let on = vague == nil && abs(c.date.timeIntervalSince(due)) < 60
                     Button { vague = nil; due = c.date } label: {
-                        Text(c.label).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                        Text(c.label).font(.fig(13, weight: .medium)).lineLimit(1)
                             .foregroundStyle(on ? Theme.teal : Theme.text)
                             .padding(.horizontal, 10).frame(height: 32)
                             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(on ? Theme.teal.opacity(0.16) : Theme.hover))
@@ -892,9 +892,9 @@ struct OpenPromises: View {
             if all.count > 1 {
                 Button { withAnimation(.snappy) { expanded.toggle() } } label: {
                     HStack(spacing: 6) {
-                        Text("\(all.count) promises").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.secondary)
+                        Text("\(all.count) promises").font(.fig(12, weight: .semibold)).foregroundStyle(Theme.secondary)
                         if let d = Stamp.date(all.first?.dueAt) {
-                            Text("· next due \(DueTime.label(d))").font(.system(size: 12))
+                            Text("· next due \(DueTime.label(d))").font(.fig(12))
                                 .foregroundStyle(d <= Date() ? Theme.rose : Theme.muted).lineLimit(1)
                         }
                         Spacer(minLength: 4)
@@ -923,7 +923,7 @@ struct OpenPromises: View {
     private func row(_ p: ThreadPromise) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "hand.raised.fill").font(.system(size: 11)).foregroundStyle(Theme.violet)
-            Text(p.what).font(.system(size: 13)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
+            Text(p.what).font(.fig(13)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
             // Whose it is, by name (founder, 2026-11-10: never "you" or "team").
             if let m = p.memberId, let n = TeamStore.shared.byId[m]?.name.split(separator: " ").first {
                 Text(String(n)).font(.tag).foregroundStyle(Theme.violet)
@@ -931,7 +931,7 @@ struct OpenPromises: View {
                     .background(RoundedRectangle(cornerRadius: 5).fill(Theme.violet.opacity(0.16)))
             }
             Spacer(minLength: 4)
-            Text(dueText(p)).font(.system(size: 12)).monospacedDigit().foregroundStyle(DueTime.color(p.dueAt)).lineLimit(1)
+            Text(dueText(p)).font(.fig(12)).monospacedDigit().foregroundStyle(DueTime.color(p.dueAt)).lineLimit(1)
             Menu {
                 Button { ItemActions.done(p.id, promise: true, onDone: changed) } label: { Label("Done", systemImage: "checkmark.circle") }
                 Button { ItemActions.notNeeded(p.id, promise: true, onDone: changed) } label: { Label("Not needed", systemImage: "xmark.circle") }

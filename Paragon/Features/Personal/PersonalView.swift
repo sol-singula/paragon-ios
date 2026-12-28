@@ -187,13 +187,13 @@ struct PersonalRow: View {
                     if p.isSpam { Text("Spam").font(.tag).foregroundStyle(Theme.rose.opacity(0.8)) }
                     Spacer(minLength: 4)
                     Text(p.status == "waiting" ? Stamp.span(p.lastActivityAt) : Stamp.when(p.lastActivityAt))
-                        .font(.system(size: 13)).monospacedDigit().foregroundStyle(p.status == "waiting" ? Theme.amber : Theme.muted)
+                        .font(.fig(13)).monospacedDigit().foregroundStyle(p.status == "waiting" ? Theme.amber : Theme.muted)
                         .lineLimit(1)
                 }
                 HStack(spacing: 4) {
                     if p.previewKind == "missed" { Image(systemName: "phone.down.fill").font(.system(size: 10)).foregroundStyle(Theme.rose) }
                     else if p.previewKind == "call" { Image(systemName: "phone.fill").font(.system(size: 10)).foregroundStyle(Theme.muted) }
-                    Text(Preview.line(p.preview ?? p.line)).font(.system(size: 14))
+                    Text(Preview.line(p.preview ?? p.line)).font(.fig(14))
                         .foregroundStyle(p.previewKind == "missed" ? Theme.rose : Theme.secondary)
                         .lineLimit(1).truncationMode(.tail)
                 }
@@ -235,7 +235,7 @@ struct PersonalThreadView: View {
             if let t = thread {
                 if t.mine == false, let o = t.lineOwner {
                     Text("\(o.name)\u{2019}s personal line. What you send or call shows your face.")
-                        .font(.system(size: 11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
+                        .font(.fig(11)).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.tail)
                         .frame(maxWidth: .infinity).padding(.vertical, 5)
                         .background(Theme.panel)
                 }

@@ -17,8 +17,8 @@ struct ParagonApp: App {
         nav.configureWithOpaqueBackground()
         nav.backgroundColor = UIColor(Theme.bg)
         nav.shadowColor = UIColor(Theme.border)
-        nav.titleTextAttributes = [.foregroundColor: UIColor(Theme.text)]
-        nav.largeTitleTextAttributes = [.foregroundColor: UIColor(Theme.text)]
+        nav.titleTextAttributes = [.foregroundColor: UIColor(Theme.text), .font: Figtree.uiFont(17, .semibold)]
+        nav.largeTitleTextAttributes = [.foregroundColor: UIColor(Theme.text), .font: Figtree.uiFont(32, .bold)]
         UINavigationBar.appearance().standardAppearance = nav
         UINavigationBar.appearance().scrollEdgeAppearance = nav
         UINavigationBar.appearance().compactAppearance = nav
@@ -32,6 +32,8 @@ struct ParagonApp: App {
                 .environment(CallManager.shared)
                 .environment(Presence.shared)
                 .environment(TeamStore.shared)
+                // Anything that names no font of its own (menus, buttons, forms).
+                .font(.fig(17))
                 .preferredColorScheme(.dark)
                 .tint(Theme.cyan)
         }

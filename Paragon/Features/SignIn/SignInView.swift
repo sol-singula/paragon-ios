@@ -12,7 +12,7 @@ struct SignInView: View {
             Spacer()
             VStack(spacing: 10) {
                 ParagonMark(size: 44)
-                Text("Paragon").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.text)
+                Text("Paragon").font(.fig(26, weight: .semibold)).foregroundStyle(Theme.text)
                 Text("by solbuild").font(.meta).foregroundStyle(Theme.muted)
             }
             .padding(.bottom, 32)
@@ -62,7 +62,7 @@ struct NotMemberView: View {
     var body: some View {
         VStack(spacing: 14) {
             ParagonMark(size: 36)
-            Text("You're not on Paragon yet").font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.text)
+            Text("You're not on Paragon yet").font(.fig(20, weight: .semibold)).foregroundStyle(Theme.text)
             Text("\(email.isEmpty ? "This login" : email) isn't a Paragon member. An owner adds you in Paragon → Settings → People.")
                 .font(.ui).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
             Button("Sign out") { Task { await session.signOut() } }

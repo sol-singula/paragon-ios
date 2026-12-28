@@ -15,14 +15,14 @@ struct WhoIsThisBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Text("Who is this?").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                Text("First time they have reached us.").font(.system(size: 12)).foregroundStyle(Theme.muted).lineLimit(1)
+                Text("Who is this?").font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text)
+                Text("First time they have reached us.").font(.fig(12)).foregroundStyle(Theme.muted).lineLimit(1)
             }
             HStack(spacing: 5) {
                 ForEach(ContactType.all, id: \.value) { c in
                     Button { pick(c.value) } label: {
                         Text(busy == c.value ? "…" : c.label)
-                            .font(.system(size: 12.5))
+                            .font(.fig(12.5))
                             .foregroundStyle(c.value == "spam" ? Theme.rose : Theme.text)
                             .lineLimit(1)
                             .padding(.horizontal, 9).padding(.vertical, 5)
@@ -32,7 +32,7 @@ struct WhoIsThisBar: View {
                     .disabled(busy != nil)
                 }
             }
-            if let error { Text(error).font(.system(size: 11)).foregroundStyle(Theme.rose) }
+            if let error { Text(error).font(.fig(11)).foregroundStyle(Theme.rose) }
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,7 +161,7 @@ struct ReleaseSheet: View {
         let on = choice == c
         return Button { choice = c } label: {
             Text(label)
-                .font(.system(size: 14, weight: on ? .semibold : .regular))
+                .font(.fig(14, weight: on ? .semibold : .regular))
                 .foregroundStyle(on ? tint : Theme.text)
                 .lineLimit(1).minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity).frame(height: 42)

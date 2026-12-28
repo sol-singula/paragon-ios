@@ -106,9 +106,9 @@ struct TeamView: View {
                             VStack(spacing: 3) {
                                 MemberFace(id: m.id, name: m.name, url: m.photoUrl, size: 38)
                                 Text(m.name.split(separator: " ").first.map(String.init) ?? m.name)
-                                    .font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1)
+                                    .font(.fig(11)).foregroundStyle(Theme.secondary).lineLimit(1)
                                 if let w = m.callWith, !w.isEmpty {
-                                    Text(w).font(.system(size: 9)).foregroundStyle(Color(hex: 0xE5484D)).lineLimit(1)
+                                    Text(w).font(.fig(9)).foregroundStyle(Color(hex: 0xE5484D)).lineLimit(1)
                                 }
                             }
                             .frame(width: 48)
@@ -118,9 +118,9 @@ struct TeamView: View {
                     VStack(spacing: 3) {
                         MemberFace(id: m.id, name: m.name, url: m.photoUrl, size: 38)
                         Text(m.id == me ? "You" : (m.name.split(separator: " ").first.map(String.init) ?? m.name))
-                            .font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1)
+                            .font(.fig(11)).foregroundStyle(Theme.secondary).lineLimit(1)
                         if m.onCall == true, let w = m.callWith, !w.isEmpty {
-                            Text(w).font(.system(size: 9)).foregroundStyle(Color(hex: 0xE5484D)).lineLimit(1)
+                            Text(w).font(.fig(9)).foregroundStyle(Color(hex: 0xE5484D)).lineLimit(1)
                         }
                     }
                     .frame(width: 48)
@@ -138,7 +138,7 @@ struct TeamView: View {
                 // Atlas, always here: the violet ring.
                 VStack(spacing: 3) {
                     AtlasRing(size: 38)
-                    Text("Atlas").font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1)
+                    Text("Atlas").font(.fig(11)).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
                 .frame(width: 48)
                 .accessibilityElement(children: .combine)
@@ -155,7 +155,7 @@ struct ChannelRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text("#").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.secondary)
+            Text("#").font(.fig(15, weight: .bold)).foregroundStyle(Theme.secondary)
                 .frame(width: 30, height: 30)
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.hover))
             VStack(alignment: .leading, spacing: 2) {
@@ -175,9 +175,9 @@ struct ChannelRow: View {
                     }
                 }
                 if let a = c.about, !a.isEmpty {
-                    Text(a).font(.system(size: 14)).foregroundStyle(Theme.secondary).lineLimit(1)
+                    Text(a).font(.fig(14)).foregroundStyle(Theme.secondary).lineLimit(1)
                 } else if let at = c.lastAt {
-                    Text("Last message \(Stamp.when(at))").font(.system(size: 14)).foregroundStyle(Theme.muted).lineLimit(1)
+                    Text("Last message \(Stamp.when(at))").font(.fig(14)).foregroundStyle(Theme.muted).lineLimit(1)
                 }
             }
         }

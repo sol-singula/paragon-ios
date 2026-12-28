@@ -91,7 +91,7 @@ struct GoldPanel: View {
             }
             if !place.isEmpty { Text(place).font(.meta).foregroundStyle(Theme.secondary) }
             if let w = f?.wants, !w.isEmpty {
-                Text(w).font(.system(size: 16, weight: .medium)).foregroundStyle(Theme.text)
+                Text(w).font(.fig(16, weight: .medium)).foregroundStyle(Theme.text)
             }
             if let m = f?.message, !m.isEmpty, m != f?.wants {
                 Text(m).font(.ui).foregroundStyle(Theme.secondary).lineLimit(3)
@@ -113,7 +113,7 @@ struct GoldPanel: View {
             }
             Button(action: call) {
                 Label("Call \(name.split(separator: " ").first.map(String.init) ?? name)", systemImage: "phone.fill")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.fig(17, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .foregroundStyle(.black)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tone.main))

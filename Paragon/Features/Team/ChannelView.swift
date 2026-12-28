@@ -45,7 +45,7 @@ struct ChannelView: View {
                 VStack(spacing: 1) {
                     Text("# \(channel?.name ?? "")").font(.uiMedium).foregroundStyle(Theme.text).lineLimit(1)
                     let n = (channel?.members?.count ?? 0) + (channel?.atlasIn == true ? 1 : 0)
-                    if n > 0 { Text("\(n) people\(channel?.atlasIn == true ? " · Atlas" : "")").font(.system(size: 11)).foregroundStyle(Theme.muted) }
+                    if n > 0 { Text("\(n) people\(channel?.atlasIn == true ? " · Atlas" : "")").font(.fig(11)).foregroundStyle(Theme.muted) }
                 }
             }
             if atlasPosts?.canEdit == true {
@@ -207,7 +207,7 @@ struct ChannelView: View {
                     // The rose "New" line (the mockup's `.newline`).
                     HStack(spacing: 6) {
                         Rectangle().fill(Theme.rose.opacity(0.5)).frame(height: 1)
-                        Text("New").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.rose)
+                        Text("New").font(.fig(11, weight: .semibold)).foregroundStyle(Theme.rose)
                         Rectangle().fill(Theme.rose.opacity(0.5)).frame(height: 1)
                     }
                     .padding(.horizontal, 14).padding(.vertical, 4)
@@ -337,8 +337,8 @@ private struct PendingTeamRow: View {
             MemberFace(id: meId, name: model.name(meId), url: model.photo(meId), size: 28)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(model.name(meId)).font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.text)
-                    Text(failed ? "Not sent · Tap to retry" : "Sending…").font(.system(size: 11))
+                    Text(model.name(meId)).font(.fig(14, weight: .bold)).foregroundStyle(Theme.text)
+                    Text(failed ? "Not sent · Tap to retry" : "Sending…").font(.fig(11))
                         .foregroundStyle(failed ? Theme.rose : Theme.muted)
                 }
                 if let r = item.replyTo {
@@ -375,7 +375,7 @@ private struct PendingTeamRow: View {
                     .padding(.top, 2)
                 }
                 if let r = item.reason {
-                    Text(r).font(.system(size: 11)).foregroundStyle(Theme.rose.opacity(0.85)).lineLimit(3)
+                    Text(r).font(.fig(11)).foregroundStyle(Theme.rose.opacity(0.85)).lineLimit(3)
                 }
             }
             Spacer(minLength: 0)
@@ -410,7 +410,7 @@ private struct TeamDayDivider: View {
         let label = d.map { Calendar.current.isDateInToday($0) ? "Today" : Calendar.current.isDateInYesterday($0) ? "Yesterday" : f.string(from: $0) } ?? ""
         return HStack(spacing: 10) {
             Rectangle().fill(Theme.border).frame(height: 1)
-            Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.secondary)
+            Text(label).font(.fig(11, weight: .medium)).foregroundStyle(Theme.secondary)
                 .padding(.horizontal, 10).padding(.vertical, 3)
                 .overlay(Capsule().strokeBorder(Theme.border))
             Rectangle().fill(Theme.border).frame(height: 1)

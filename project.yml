@@ -30,6 +30,9 @@ targets:
       # outgoing ringback, bundled at the app's root.
       - path: Sounds
         buildPhase: resources
+      # Figtree (owner, 2026-12-28), named in UIAppFonts below. OFL license beside it.
+      - path: Fonts
+        buildPhase: resources
 
     dependencies:
       - package: Supabase
@@ -69,6 +72,12 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIUserInterfaceStyle: Dark
+        UIAppFonts:
+          - Figtree-Regular.ttf
+          - Figtree-Medium.ttf
+          - Figtree-SemiBold.ttf
+          - Figtree-Bold.ttf
+          - Figtree-ExtraBold.ttf
         ITSAppUsesNonExemptEncryption: false
 
         # Values come from Config/Secrets.xcconfig at build time.

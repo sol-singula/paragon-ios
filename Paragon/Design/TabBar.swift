@@ -49,7 +49,7 @@ struct ParagonTabBar: View {
                             .overlay(alignment: .topTrailing) {
                                 if let b = item.badge {
                                     Text(b)
-                                        .font(.system(size: 10, weight: .bold))
+                                        .font(.fig(10, weight: .bold))
                                         .monospacedDigit()
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 4)
@@ -68,7 +68,7 @@ struct ParagonTabBar: View {
                                 }
                             }
                         Text(item.title)
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.fig(10, weight: .medium))
                             .lineLimit(1)
                     }
                     .foregroundStyle(on ? Theme.teal : Theme.muted)

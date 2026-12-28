@@ -438,7 +438,7 @@ struct InboxView: View {
                         .font(.greeting).tracking(-0.2).foregroundStyle(Theme.text)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
-                Text(summary(c)).font(.system(size: 13)).foregroundStyle(Theme.secondary)
+                Text(summary(c)).font(.fig(13)).foregroundStyle(Theme.secondary)
             }
             // Urgent, Recent, and Personal for a member with a personal line
             // (founder, 2026-11-11). Urgent is the server's 'waiting'.
@@ -563,7 +563,7 @@ struct QueueRow: View {
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(Capsule().fill(tone.main.opacity(0.22)))
                     } else {
-                        Text(clock).font(.system(size: 13)).monospacedDigit().foregroundStyle(clockColor).lineLimit(1)
+                        Text(clock).font(.fig(13)).monospacedDigit().foregroundStyle(clockColor).lineLimit(1)
                     }
                 }
                 // Always two lines (founder, 2026-11-10): the promise (WHO · WHAT)
@@ -576,7 +576,7 @@ struct QueueRow: View {
                 } else if let i = q.leadItem { itemLine(i) } else {
                 Text(q.preview?.isEmpty == false ? Preview.line(q.preview!) : " ")
                     // A missed call (or a voicemail, which is one) reads in rose (founder, 2026-11-09).
-                    .font(.system(size: 14)).foregroundStyle(
+                    .font(.fig(14)).foregroundStyle(
                         (q.preview?.hasPrefix("Missed call") == true || q.preview?.hasPrefix("Voicemail") == true) ? Theme.rose
                         : q.status == "closed" ? Theme.muted : Theme.secondary)
                     .lineLimit(1).truncationMode(.tail)
@@ -598,7 +598,7 @@ struct QueueRow: View {
                 Text("+\(q.rowItems.count - 1)").foregroundStyle(Theme.muted).layoutPriority(1)
             }
         }
-        .font(.system(size: 14))
+        .font(.fig(14))
         .foregroundStyle(Theme.violet)
         .lineLimit(1)
         .accessibilityElement(children: .combine)
@@ -618,7 +618,7 @@ struct QueueRow: View {
                 Text(Preview.line(p)).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.tail)
             }
         }
-        .font(.system(size: 14))
+        .font(.fig(14))
         .lineLimit(1)
         .accessibilityElement(children: .combine)
     }
@@ -631,7 +631,7 @@ struct QueueRow: View {
             Text("·")
             Text(q.goldForm?.form?.wants ?? g.why ?? "Ready to call").foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail)
         }
-        .font(.system(size: 14))
+        .font(.fig(14))
         .foregroundStyle(GoldTone.of(q.goldForm).text)
         .lineLimit(1)
         .accessibilityElement(children: .combine)

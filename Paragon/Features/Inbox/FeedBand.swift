@@ -190,7 +190,7 @@ struct FeedBand: View {
             VStack(spacing: 8) {
                 if model.cards.isEmpty {
                     Spacer(minLength: 0)
-                    Text("All quiet for now").font(.system(size: 11.5)).foregroundStyle(Theme.muted.opacity(0.6))
+                    Text("All quiet for now").font(.fig(11.5)).foregroundStyle(Theme.muted.opacity(0.6))
                     Spacer(minLength: 0)
                 } else {
                     ForEach(model.cards) { c in
@@ -210,7 +210,7 @@ struct FeedBand: View {
             // The 24-hour list: one quiet link (founder, 2026-11-10).
             .overlay(alignment: .bottomTrailing) {
                 Button("All activity") { showAll = true }
-                    .font(.system(size: 11)).foregroundStyle(Theme.muted.opacity(0.75))
+                    .font(.fig(11)).foregroundStyle(Theme.muted.opacity(0.75))
                     .padding(.horizontal, 10).padding(.vertical, 4)
             }
             .sheet(isPresented: $showAll) { ActivityListView() }
@@ -255,8 +255,8 @@ struct FeedCardView: View {
         for p in card.ev.parts {
             var a = AttributedString(p.text)
             switch p.style {
-            case "b": a.foregroundColor = Theme.text; a.font = .system(size: 12.5, weight: .semibold)
-            case "k": a.foregroundColor = look.color; a.font = .system(size: 12.5, weight: .semibold)
+            case "b": a.foregroundColor = Theme.text; a.font = .fig(12.5, weight: .semibold)
+            case "k": a.foregroundColor = look.color; a.font = .fig(12.5, weight: .semibold)
             default: a.foregroundColor = Theme.secondary
             }
             out += a
@@ -272,7 +272,7 @@ struct FeedCardView: View {
                     .frame(width: 34, height: 34)
                     .overlay { Image(systemName: k.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(k.color) }
                 if let i = card.ev.actorFirstName?.trimmingCharacters(in: .whitespaces).first {
-                    Text(String(i).uppercased()).font(.system(size: 9, weight: .bold)).foregroundStyle(Theme.text)
+                    Text(String(i).uppercased()).font(.fig(9, weight: .bold)).foregroundStyle(Theme.text)
                         .frame(width: 18, height: 18)
                         .background(Circle().fill(Theme.input))
                         .overlay(Circle().stroke(Theme.hover, lineWidth: 2))
@@ -280,10 +280,10 @@ struct FeedCardView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(line).font(.system(size: 12.5)).lineLimit(full ? nil : 2)
+                Text(line).font(.fig(12.5)).lineLimit(full ? nil : 2)
                 HStack(spacing: 4) {
                     TimelineView(.periodic(from: .now, by: 30)) { ctx in
-                        Text(ago(ctx.date)).font(.system(size: 10.5)).foregroundStyle(Theme.muted)
+                        Text(ago(ctx.date)).font(.fig(10.5)).foregroundStyle(Theme.muted)
                     }
                     FeedReactionsRow(id: card.ev.id, tint: k.color)
                 }
@@ -343,7 +343,7 @@ struct FeedReactionsRow: View {
                 Button { Task { await model.toggle(id, r.emoji) } } label: {
                     HStack(spacing: 2) {
                         AnimatedEmoji(emoji: r.emoji)
-                        if r.count > 1 { Text("\(r.count)").font(.system(size: 10.5).monospacedDigit()).foregroundStyle(r.mine ? Theme.text : Theme.secondary) }
+                        if r.count > 1 { Text("\(r.count)").font(.fig(10.5).monospacedDigit()).foregroundStyle(r.mine ? Theme.text : Theme.secondary) }
                     }
                     .padding(.horizontal, 6).frame(height: 20)
                     .background(Capsule().fill(r.mine ? tint.opacity(0.18) : Theme.input))
@@ -389,7 +389,7 @@ struct FeedReactionsRow: View {
 
     private func pick(_ e: String) -> some View {
         Button { picking = false; Task { await model.toggle(id, e) } } label: {
-            Text(e).font(.system(size: 20)).frame(width: 34, height: 34)
+            Text(e).font(.fig(20)).frame(width: 34, height: 34)
         }
         .buttonStyle(.plain)
     }
@@ -406,7 +406,7 @@ struct AnimatedEmoji: View {
 
     var body: some View {
         if still {
-            Text(emoji).font(.system(size: 12))
+            Text(emoji).font(.fig(12))
         } else {
             TimelineView(.animation) { ctx in
                 let kind = seed % 3
@@ -414,7 +414,7 @@ struct AnimatedEmoji: View {
                 let t = (ctx.date.timeIntervalSinceReferenceDate + Double(seed % 9) * 0.17)
                     .truncatingRemainder(dividingBy: period) / period
                 let wave = sin(t * 2 * .pi)
-                Text(emoji).font(.system(size: 12))
+                Text(emoji).font(.fig(12))
                     .offset(y: kind == 0 ? -3 * max(0, wave) : 0)
                     .rotationEffect(.degrees(kind == 1 ? 11 * wave * (1 - t) : 0), anchor: .init(x: 0.5, y: 0.7))
                     .scaleEffect(kind == 2 ? 1 + 0.09 * (1 - cos(t * 2 * .pi)) : 1)
@@ -434,7 +434,7 @@ struct ActivityListView: View {
             ScrollView {
                 if let events {
                     if events.isEmpty {
-                        Text("Nothing in the last 24 hours.").font(.system(size: 13)).foregroundStyle(Theme.muted).padding(.top, 60)
+                        Text("Nothing in the last 24 hours.").font(.fig(13)).foregroundStyle(Theme.muted).padding(.top, 60)
                     } else {
                         LazyVStack(spacing: 8) {
                             ForEach(events) { e in
@@ -444,7 +444,7 @@ struct ActivityListView: View {
                         .padding(12)
                     }
                 } else if failed {
-                    Text("Could not load the activity.").font(.system(size: 13)).foregroundStyle(Theme.rose).padding(.top, 60)
+                    Text("Could not load the activity.").font(.fig(13)).foregroundStyle(Theme.rose).padding(.top, 60)
                 } else {
                     ProgressView().tint(Theme.muted).padding(.top, 60)
                 }
