@@ -268,7 +268,12 @@ struct ChannelView: View {
         let have = Set(msgs.map(\.id))
         let mine = outbox.items(channelId).compactMap(\.message).filter { !have.contains($0.id) }
         guard !mine.isEmpty else { return msgs }
-        return (msgs + mine).sorted { (Stamp.date($0.createdAt) ?? .distantPast) < (Stamp.date($1.createdAt) ?? .distantPast) }
+        let all: [TeamMessage] = msgs + mine
+        return all.sorted { (x: TeamMessage, y: TeamMessage) -> Bool in
+            let a: Date = Stamp.date(x.createdAt) ?? Date.distantPast
+            let b: Date = Stamp.date(y.createdAt) ?? Date.distantPast
+            return a < b
+        }
     }
 
     private func merge(_ incoming: [TeamMessage], replaceTail: Bool = false) {
@@ -279,8 +284,14 @@ struct ChannelView: View {
             for (id, m) in map where (Stamp.date(m.createdAt) ?? .distantPast) >= from && !ids.contains(id) { map[id] = nil }
         }
         for m in incoming { map[m.id] = m }
-        let next = map.values.map { ($0, Stamp.date($0.createdAt) ?? .distantPast) }
-            .sorted { $0.1 != $1.1 ? $0.1 < $1.1 : $0.0.id < $1.0.id }.map(\.0)
+        // Spelled out: as one chain the compiler gives up on it.
+        var dated: [(at: Date, m: TeamMessage)] = []
+        for m in map.values { dated.append((at: Stamp.date(m.createdAt) ?? Date.distantPast, m: m)) }
+        dated.sort { x, y in
+            if x.at != y.at { return x.at < y.at }
+            return x.m.id < y.m.id
+        }
+        let next: [TeamMessage] = dated.map { $0.m }
         // The same as before (most reads): nothing to redraw.
         if next != msgs { msgs = next }
     }
