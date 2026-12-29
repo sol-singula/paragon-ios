@@ -1,65 +1,138 @@
 import SwiftUI
 
-/// Atlas's posts in team chat, as on the desktop. "Signed & filed" and "Viewed" are design D (owner, 2026-12-04): one
-/// line in a tinted swallowtail flag (label with its icon, then the details, truncating), with outlined buttons after
-/// it, and the tint drifting slowly ("Drift"; still for Reduce Motion). The 5 pm leaderboard keeps its accent bar with
-/// Day / Week / Month, each against yesterday / last week / last month up to the same point (owner, 2026-12-05). Any
-/// other event type is not drawn here: the row shows the message body.
+/// Atlas's posts in team chat, in the inbox cards' look (owner, 2026-12-28: "act like a theme"; the desktop's
+/// `team/posts.css`). Every post is one colored line: Viewed blue, Signed & filed green, Today (8 am) orange into pink,
+/// End of day violet with Day / Week / Month. A report's numbers sit on a plain card under its line. Any other event
+/// type is not drawn here: the row shows the message body.
 struct AtlasEventCard: View {
     let e: TeamEvent
     @State private var tab = 0  // 0 day, 1 week, 2 month
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private static let violet = Color(hex: 0xA78BFA)
     private static let medals = ["🥇", "🥈", "🥉"]
 
     static func draws(_ e: TeamEvent) -> Bool {
         e.type == "signed" || e.type == "viewed" || (e.type == "scoreboard" && e.board != nil)
+            || (e.type == "morning" && e.rows != nil)
     }
 
     var body: some View {
         switch e.type {
-        case "signed": flagRow(.signed)
-        case "viewed": flagRow(.viewed)
+        case "signed": postRow(.signed)
+        case "viewed": postRow(.viewed)
+        case "morning": morning(e.rows ?? [])
         default: if let b = e.board { scoreboard(tab == 2 ? (b.month ?? b.day) : tab == 1 ? b.week : b.day) }
         }
     }
 
-    // MARK: Design D, the flag
+    // MARK: One line
 
     private var compact: Bool { sizeClass == .compact }
 
     /// customer · place · amount (bold) · sent by <by>. Never the company.
-    private func details(_ kind: AtlasFlag.Kind) -> Text {
+    private func details(_ kind: PostKind) -> Text {
         var parts: [Text] = []
         if let c = e.customer, !c.isEmpty { parts.append(Text(c)) }
         if let p = e.place, !p.isEmpty { parts.append(Text(p)) }
         if let a = e.amount, kind == .signed || a > 0 { parts.append(Text(money(a)).fontWeight(.semibold)) }
         if !compact, let b = e.by, !b.isEmpty { parts.append(Text("sent by \(b)")) }
         guard var t = parts.first else { return Text("") }
-        for x in parts.dropFirst() { t = t + Text(" · ").foregroundColor(Theme.muted) + x }
+        for x in parts.dropFirst() { t = t + Text(" · ").foregroundColor(.white.opacity(0.7)) + x }
         return t
     }
 
     private var leadURL: URL? { e.leadId.flatMap { URL(string: "https://solbuild.net/admin/lead/\($0)") } }
 
-    private func flagRow(_ kind: AtlasFlag.Kind) -> some View {
-        HStack(spacing: 8) {
-            AtlasFlag(kind: kind, details: details(kind), stacked: compact)
+    private func postRow(_ kind: PostKind) -> some View {
+        PostLine(kind: kind, details: details(kind), stacked: compact) {
             if let u = leadURL {
-                Button { openURL(u) } label: { OutlinedLabel(title: "Open", icon: "arrow.up.right.square") }
-                    .buttonStyle(OutlinedButtonStyle())
+                Button { openURL(u) } label: { PostButtonLabel(title: "Open", icon: "arrow.up.right.square") }
+                    .buttonStyle(PostButtonStyle())
                     .accessibilityLabel("Open client")
             }
             if kind == .signed, let p = e.pdf, let u = URL(string: p) {
-                Button { openURL(u) } label: { OutlinedLabel(title: compact ? nil : "Signed copy", icon: "doc.text") }
-                    .buttonStyle(OutlinedButtonStyle())
+                Button { openURL(u) } label: { PostButtonLabel(title: compact ? nil : "Signed copy", icon: "doc.text") }
+                    .buttonStyle(PostButtonStyle())
                     .accessibilityLabel("Signed copy")
             }
         }
         .padding(.top, 3)
         .frame(maxWidth: 640, alignment: .leading)
+    }
+
+    /// A report: its line, then its numbers on a plain card.
+    private func report<L: View, C: View>(_ line: L, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line
+            VStack(alignment: .leading, spacing: 4) { content() }
+                .padding(.horizontal, 12).padding(.top, 9).padding(.bottom, 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .padding(.top, 3)
+        .frame(maxWidth: 640, alignment: .leading)
+    }
+
+    // MARK: 8 am, today's appointments
+
+    private func morning(_ rows: [TeamEvent.Appt]) -> some View {
+        let open = rows.filter { $0.state != "confirmed" }
+        let done = rows.filter { $0.state == "confirmed" }
+        let total = e.total ?? rows.count
+        var head = Text(morningDay) + Text(" · ") + Text("\(total) appointment\(total == 1 ? "" : "s")").fontWeight(.semibold)
+        head = head + Text(" · \(done.count) confirmed")
+        if !open.isEmpty { head = head + Text(" · ") + Text("\(open.count) not confirmed").fontWeight(.semibold) }
+        return report(PostLine(kind: .morning, details: head, stacked: compact) { EmptyView() }) {
+            if !open.isEmpty {
+                Text("Not confirmed yet (\(open.count))").font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text)
+                ForEach(Array(open.enumerated()), id: \.offset) { _, a in apptRow(a) }
+            }
+            if !done.isEmpty {
+                Text("Confirmed (\(done.count))").font(.fig(13, weight: .semibold)).foregroundStyle(Theme.text)
+                    .padding(.top, open.isEmpty ? 0 : 6)
+                ForEach(Array(done.enumerated()), id: \.offset) { _, a in apptRow(a) }
+            }
+        }
+    }
+
+    private var morningDay: String {
+        let p = DateFormatter(); p.locale = Locale(identifier: "en_US_POSIX"); p.dateFormat = "yyyy-MM-dd"
+        guard let s = e.date, let d = p.date(from: s) else { return "" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US"); f.dateFormat = "EEEE, MMM d"
+        return f.string(from: d)
+    }
+
+    /// Time, who and where, what and with whom, and whether they said yes. One not confirmed opens the client.
+    private func apptRow(_ a: TeamEvent.Appt) -> some View {
+        let confirmed = a.state == "confirmed"
+        let tint = confirmed ? Color(hex: 0x34D399) : a.state == "never_asked" ? Color(hex: 0xFDA4AF) : Color(hex: 0xFCD34D)
+        let word = confirmed ? "Confirmed" : a.state == "never_asked" ? "Never asked" : "No reply"
+        let url = confirmed ? nil : a.leadId.flatMap { URL(string: "https://solbuild.net/admin/lead/\($0)") }
+        return Button { if let url { openURL(url) } } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(a.time ?? "").monospacedDigit().foregroundStyle(Theme.text).frame(width: 60, alignment: .trailing)
+                VStack(alignment: .leading, spacing: 1) {
+                    (Text(a.customer ?? "—").fontWeight(.semibold).foregroundColor(Theme.text)
+                     + Text((a.place).map { "  \($0)" } ?? "").foregroundColor(Theme.muted))
+                    Text([a.type, a.who].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.fig(12)).foregroundStyle(Theme.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .multilineTextAlignment(.leading)
+                Text(word).font(.fig(12, weight: .semibold)).foregroundStyle(tint)
+                    .padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(tint.opacity(0.14), in: Capsule())
+                    .fixedSize()
+            }
+            .font(.fig(13))
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(url != nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(url == nil ? "" : "Opens the client")
     }
 
     private func money(_ n: Double) -> String {
@@ -98,29 +171,30 @@ struct AtlasEventCard: View {
         return Text((lead ? " " : "") + s).font(.fig(12)).foregroundColor(c)
     }
 
-    private func bar<C: View>(_ color: Color, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 3) { content() }
-            .padding(.leading, 10).padding(.vertical, 2)
-            .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 3) }
-            .padding(.top, 2)
-    }
-
     private func scoreboard(_ b: TeamEvent.Board) -> some View {
         // Everyone with a number: a sale, a signing, an appointment, a call, talk time or a text (owner, 2026-12-11).
         let rows = b.rows.filter { $0.sold > 0 || $0.signed > 0 || $0.appts > 0 || $0.calls > 0 || $0.talkMin > 0 || $0.texts > 0 }
         let mostCalls = rows.map(\.calls).max() ?? 0, mostTexts = rows.map(\.texts).max() ?? 0, mostAppts = rows.map(\.appts).max() ?? 0
-        return bar(Self.violet) {
-            HStack(spacing: 10) {
-                Text("\(["End of day", "Week so far", "Month so far"][tab]) · \(b.label)").font(.fig(15, weight: .semibold)).foregroundStyle(Self.violet)
+        let line = PostLine(kind: .evening, title: ["End of day", "Week so far", "Month so far"][tab],
+                            details: Text(b.label), stacked: compact) {
+            HStack(spacing: 2) {
                 ForEach(tabs, id: \.self) { t in
                     Button { tab = t } label: {
-                        Text(["Day", "Week", "Month"][t]).font(.fig(12, weight: .medium))
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(tab == t ? Self.violet.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 4))
-                            .foregroundStyle(tab == t ? Self.violet : Theme.muted)
-                    }.buttonStyle(.plain)
+                        Text(["Day", "Week", "Month"][t]).font(.fig(12, weight: .semibold))
+                            .padding(.horizontal, 9).frame(height: 26)
+                            .background(tab == t ? Color.white : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            .foregroundStyle(tab == t ? Color(hex: 0x2A1A66) : Color.white)
+                            .contentShape(Rectangle().inset(by: -6))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == t ? .isSelected : [])
                 }
             }
+            .padding(2)
+            .background(Color.black.opacity(0.26), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .fixedSize()
+        }
+        return report(line) {
             let p = b.prev
             let soldText: Text = Text(money(b.sold)).fontWeight(.semibold) + delta(b.sold, p?.sold, money: true)
             let signedText: Text = Text(" · \(b.signed) signed") + delta(b.signed, p?.signed)
@@ -178,95 +252,96 @@ struct AtlasEventCard: View {
     }
 }
 
-/// The tinted swallowtail flag: label and icon, then the details on the same line, truncating. On a phone the details
-/// go under the label and wrap, whole (owner, 2026-12-28: "cuts off texts").
-struct AtlasFlag: View {
-    enum Kind {
-        case signed, viewed
-        var fill: Color { self == .signed ? Color(red: 16 / 255, green: 185 / 255, blue: 129 / 255) : Color(red: 59 / 255, green: 130 / 255, blue: 246 / 255) }
-        var label: Color { self == .signed ? Color(red: 52 / 255, green: 211 / 255, blue: 153 / 255) : Color(red: 147 / 255, green: 197 / 255, blue: 253 / 255) }
-        /// The neighbouring hue the tint drifts through: teal for green, indigo for blue.
-        var neighbour: Color { self == .signed ? Color(red: 45 / 255, green: 212 / 255, blue: 191 / 255) : Color(red: 99 / 255, green: 102 / 255, blue: 241 / 255) }
-        var icon: String { self == .signed ? "checkmark" : "eye" }
-        var title: String { self == .signed ? "Signed & filed" : "Viewed" }
-    }
+/// The colors, icon and name of each post Atlas makes.
+enum PostKind {
+    case signed, viewed, morning, evening
 
-    let kind: Kind
+    var title: String {
+        switch self {
+        case .signed: return "Signed & filed"
+        case .viewed: return "Viewed"
+        case .morning: return "Today"
+        case .evening: return "End of day"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .signed: return "checkmark"
+        case .viewed: return "eye"
+        case .morning: return "sunrise"
+        case .evening: return "trophy"
+        }
+    }
+    /// The light at the left and in the far corner, then the color it falls off into.
+    fileprivate var light: (Color, Color) {
+        switch self {
+        case .signed: return (Color(hex: 0x00B85C), Color(hex: 0x00D9A0))
+        case .viewed: return (Color(hex: 0x1F7BFF), Color(hex: 0x00CFFF))
+        case .morning: return (Color(hex: 0xFF7A1A), Color(hex: 0xFF3D7F))
+        case .evening: return (Color(hex: 0x5546FF), Color(hex: 0xB23DFF))
+        }
+    }
+    /// The dark base across the line, left to right.
+    fileprivate var base: [Color] {
+        switch self {
+        case .signed: return [Color(hex: 0x0D4A32), Color(hex: 0x0B6A57)]
+        case .viewed: return [Color(hex: 0x18366A), Color(hex: 0x0B6580)]
+        case .morning: return [Color(hex: 0x64351C), Color(hex: 0x7B2548)]
+        case .evening: return [Color(hex: 0x2A246A), Color(hex: 0x5A2580)]
+        }
+    }
+}
+
+/// One post's line: its icon and name, the details, then its buttons. On a phone the details go under the name and wrap,
+/// whole (owner, 2026-12-28: "cuts off texts").
+struct PostLine<Actions: View>: View {
+    let kind: PostKind
+    var title: String?
     let details: Text
     var stacked = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drift = false
+    @ViewBuilder let actions: () -> Actions
 
     var body: some View {
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            HStack(spacing: 4) {
-                Image(systemName: kind.icon).font(.system(size: 12, weight: .bold))
-                Text(kind.title).font(.fig(13, weight: .semibold))
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1)) : AnyLayout(HStackLayout(spacing: 10))
+        HStack(spacing: 6) {
+            layout {
+                HStack(spacing: 6) {
+                    Image(systemName: kind.icon).font(.system(size: 12, weight: .bold))
+                    Text(title ?? kind.title).font(.fig(13, weight: .bold))
+                }
+                .fixedSize()
+                details
+                    .font(.fig(13))
+                    .lineLimit(stacked ? nil : 1).truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .monospacedDigit()
             }
-            .foregroundStyle(kind.label)
-            .fixedSize()
-            details
-                .font(.fig(13)).foregroundColor(Theme.text)
-                .lineLimit(stacked ? nil : 1).truncationMode(.tail)
-                .fixedSize(horizontal: false, vertical: true)
-                .monospacedDigit()
+            .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 4)
+            actions()
         }
-        .padding(.top, 7).padding(.bottom, 7).padding(.leading, 12).padding(.trailing, 30)
-        .background { tint }
-        .clipShape(SwallowtailFlag())
-        .accessibilityElement(children: .combine)
+        .foregroundStyle(.white)
+        .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 6)
+        .frame(minHeight: 40)
+        .background { fill }
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
-    /// "Drift": the fill at .18 / .34, the neighbouring hue at .24, then .18 / .34 again, three times the flag's width,
-    /// sliding back and forth over 10 s. Still for Reduce Motion.
-    private var tint: some View {
-        GeometryReader { g in
-            let w = max(g.size.width, 1)
-            LinearGradient(stops: [
-                .init(color: kind.fill.opacity(0.18), location: 0),
-                .init(color: kind.fill.opacity(0.34), location: 0.25),
-                .init(color: kind.neighbour.opacity(0.24), location: 0.5),
-                .init(color: kind.fill.opacity(0.18), location: 0.75),
-                .init(color: kind.fill.opacity(0.34), location: 1),
-            ], startPoint: .leading, endPoint: .trailing)
-            .frame(width: w * 3, height: g.size.height)
-            .offset(x: drift && !reduceMotion ? -w * 2 : 0)
+    private var fill: some View {
+        ZStack {
+            LinearGradient(colors: kind.base, startPoint: .leading, endPoint: .trailing)
+            RadialGradient(colors: [kind.light.0, kind.light.1.opacity(0.62), .clear],
+                           center: UnitPoint(x: 0.82, y: 1), startRadius: 0, endRadius: 150)
+            RadialGradient(colors: [kind.light.0.opacity(0.85), kind.light.0.opacity(0.4), .clear],
+                           center: UnitPoint(x: 0.03, y: 0), startRadius: 0, endRadius: 115)
         }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 10).repeatForever(autoreverses: true)) { drift = true }
-        }
-        .onChange(of: reduceMotion) { _, r in
-            if r { drift = false } else { withAnimation(.easeInOut(duration: 10).repeatForever(autoreverses: true)) { drift = true } }
-        }
+        .accessibilityHidden(true)
     }
 }
 
-/// A rectangle with its left corners rounded (6) and the right end cut into a swallowtail notch (14 deep, at mid-height).
-struct SwallowtailFlag: Shape {
-    var radius: CGFloat = 6
-    var notch: CGFloat = 14
-
-    func path(in r: CGRect) -> Path {
-        let rad = min(radius, r.height / 2, r.width / 2)
-        let cut = min(notch, max(r.width - rad, 0))
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX + rad, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX - cut, y: r.midY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX + rad, y: r.maxY))
-        p.addArc(tangent1End: CGPoint(x: r.minX, y: r.maxY), tangent2End: CGPoint(x: r.minX, y: r.maxY - rad), radius: rad)
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + rad))
-        p.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY), tangent2End: CGPoint(x: r.minX + rad, y: r.minY), radius: rad)
-        p.closeSubpath()
-        return p
-    }
-}
-
-/// An outlined button's face: the icon, then the words (none for icon only).
-struct OutlinedLabel: View {
+/// A button on a post's line: the icon, then the words (none for icon only).
+struct PostButtonLabel: View {
     let title: String?
     let icon: String
 
@@ -279,22 +354,15 @@ struct OutlinedLabel: View {
     }
 }
 
-/// Clearly a button: a rounded outline (8), no fill, 34 tall at least; pressed fills a little and sinks 1 pt.
-struct OutlinedButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var scheme
-
+/// Dark glass on the color, 30 tall with a bigger touch area; pressed goes darker.
+struct PostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let dark = scheme == .dark
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        return configuration.label
-            .foregroundStyle(Theme.text)
-            .padding(.horizontal, 10)
-            .frame(minWidth: 34, minHeight: 34)
-            .background(shape.fill(configuration.isPressed ? (dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06)) : Color.clear))
-            .overlay(shape.strokeBorder(dark ? Color.white.opacity(0.24) : Color.black.opacity(0.20), lineWidth: 1))
-            .contentShape(shape.inset(by: -4))
-            .offset(y: configuration.isPressed ? 1 : 0)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+        configuration.label
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .frame(minWidth: 32, minHeight: 30)
+            .background(Color.black.opacity(configuration.isPressed ? 0.44 : 0.26), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(Rectangle().inset(by: -6))
     }
 }
 

@@ -38,7 +38,7 @@ enum CardKind {
         case .promise: return Color(hex: 0x8B3DFF)
         case .follow: return Color(hex: 0x1F7BFF)
         case .missed: return Color(hex: 0xFF2352)
-        case .text: return Color(hex: 0x00BFA6, opacity: 0.36)
+        case .text: return .clear  // no tint on a plain conversation (owner, 2026-12-28)
         }
     }
 

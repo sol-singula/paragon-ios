@@ -5,7 +5,7 @@ import Foundation
 /// every `API` request answers from here and nothing reaches the network: no
 /// sign in, no presence, no push or calling permission. Every name, number
 /// and message below is made up. `-DEMOSCREEN inbox|search|conversation|
-/// team|channel|personal` opens that screen once the app is up.
+/// team|channel|posts|personal` opens that screen once the app is up.
 ///
 /// Times are written `@T<minutes from now>` and sort keys `@K<minutes>`;
 /// both are filled in at launch, so the wait clocks read right on any day.
@@ -34,7 +34,7 @@ enum Demo {
             InboxModel.shared.searchChanged()
         case "conversation": r.open(.person(personId: sarah, threadId: sarahThread))
         case "team": r.tab = .team
-        case "channel":
+        case "channel", "posts":
             r.tab = .team
             r.teamPath = [leadership]
         case "personal": r.openPersonal(of: nil)
@@ -112,7 +112,7 @@ enum Demo {
         "paragon_feed_reactions": "{}",
         "paragon_team": team,
         "paragon_team_channels": channels,
-        "paragon_team_read": teamRead,
+        "paragon_team_read": screen == "posts" ? teamPosts : teamRead,
         "paragon_team_recent_gifs": "[]",
     ]
 
@@ -273,6 +273,21 @@ enum Demo {
        "members":["d0000000-0000-4000-8000-000000000001","d0000000-0000-4000-8000-000000000002","d0000000-0000-4000-8000-000000000003","d0000000-0000-4000-8000-000000000004","d0000000-0000-4000-8000-000000000005"],
        "prefs":{"notify":"all","muted_until":null,"always":false,"quiet":null}}]}
     """#
+
+    /// Atlas's posts, one of each.
+    private static let teamPosts: String = {
+        func post(_ n: Int, _ mins: Int, _ event: String) -> String {
+            #"{"id":"ab000000-0000-4000-8000-0000000001\#(n)","channel_id":"c0000000-0000-4000-8000-000000000001","author":"atlas","body":"Post","mentions":[],"mention_all":false,"mention_atlas":false,"attachments":[],"created_at":"@T-\#(mins)","edited_at":null,"deleted":false,"reply_to":null,"reactions":[],"event":\#(event)}"#
+        }
+        func board(_ label: String) -> String {
+            #"{"label":"\#(label)","sold":6284,"signed":3,"appts":7,"calls":64,"texts":118,"leads_call":4,"leads_web":9,"vs":"yesterday","prev":{"label":"Sunday","sold":1940,"signed":1,"appts":3,"calls":22,"texts":51,"leads_call":1,"leads_web":5},"rows":[{"name":"Megan","sold":4120,"signed":2,"appts":3,"calls":28,"talk_min":96,"texts":44},{"name":"Ryan","sold":2164,"signed":1,"appts":2,"calls":19,"talk_min":71,"texts":39}]}"#
+        }
+        let morning = #"{"type":"morning","key":"m","date":"2026-12-28","total":3,"confirmed":1,"unconfirmed":2,"rows":[{"time":"10:30am","type":"Measure","customer":"Rosa Delgado","place":"Mesa","who":"Tyler","state":"no_reply","lead_id":"x"},{"time":"1pm","type":"Appointment","customer":"Ian Fletcher","place":"Lehi","who":"Ryan","state":"never_asked","lead_id":"x"},{"time":"8:30am","type":"Install","customer":"Paul Whitcomb","place":"Provo","who":"Tyler","state":"confirmed","lead_id":"x"}]}"#
+        let viewed = #"{"type":"viewed","key":"v","customer":"Paul Whitcomb","place":"Provo, UT","amount":4120,"by":"Megan","lead_id":"x"}"#
+        let signed = #"{"type":"signed","key":"s","customer":"Paul Whitcomb","place":"Provo, UT","amount":4120,"by":"Megan","lead_id":"x","pdf":"https://example.com/a.pdf"}"#
+        let evening = #"{"type":"scoreboard","key":"e","board":{"day":\#(board("Monday, Dec 28")),"week":\#(board("Dec 28 to Dec 28")),"month":\#(board("December"))}}"#
+        return #"{"more":false,"messages":["# + [post(11, 300, morning), post(12, 200, viewed), post(13, 180, signed), post(14, 5, evening)].joined(separator: ",") + "]}"
+    }()
 
     private static let teamRead = #"""
     {"more":false,"messages":[

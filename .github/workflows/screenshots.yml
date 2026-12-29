@@ -65,7 +65,7 @@ jobs:
               --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
             xcrun simctl install "$id" "$APP"
             mkdir -p "shots/$dir"
-            for s in inbox search conversation team channel personal; do
+            for s in inbox search conversation team channel posts personal; do
               xcrun simctl terminate "$id" net.solbuild.paragon 2>/dev/null || true
               SIMCTL_CHILD_TZ="$ZONE" xcrun simctl launch "$id" net.solbuild.paragon -PARAGONDEMO -DEMOSCREEN "$s"
               sleep 9

@@ -798,7 +798,24 @@ struct TeamEvent: Decodable, Hashable {
         let prev: Prev?
     }
     struct Boards: Decodable, Hashable { let day: Board; let week: Board; let month: Board? }
+    /// One appointment on the 8 am post. state: confirmed, no_reply (asked, no YES), never_asked.
+    struct Appt: Decodable, Hashable {
+        let leadId: String?
+        let time: String?
+        let type: String?
+        let customer: String?
+        let place: String?
+        let who: String?
+        let state: String?
+        let askedAt: String?
+    }
     let type: String
+    /// The 8 am post (type "morning").
+    let date: String?
+    let total: Int?
+    let confirmed: Int?
+    let unconfirmed: Int?
+    let rows: [Appt]?
     let customer: String?
     let place: String?
     let amount: Double?
