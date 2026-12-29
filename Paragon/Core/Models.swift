@@ -800,6 +800,15 @@ struct TeamEvent: Decodable, Hashable {
         let prev: Prev?
     }
     struct Boards: Decodable, Hashable { let day: Board; let week: Board; let month: Board? }
+    /// Sale velocity on the 5 pm post (owner, 2026-12-28): sold per working day over the last 30 working days (Monday to
+    /// Saturday; Sunday sales count), against the daily goal, and what it was a day and a week before.
+    struct Velocity: Decodable, Hashable {
+        let perDay: Double
+        let goal: Double?
+        let pct: Double?
+        let prevDay: Double?
+        let prevWeek: Double?
+    }
     /// One appointment on the 8 am post. state: confirmed, no_reply (asked, no YES), never_asked.
     struct Appt: Decodable, Hashable {
         let leadId: String?
@@ -826,6 +835,7 @@ struct TeamEvent: Decodable, Hashable {
     let leadId: String?
     let pdf: String?
     let board: Boards?
+    let velocity: Velocity?
     /// Viewed (owner, 2026-12-04): the proposal and when the customer first opened it.
     let key: String?
     let doc: String?

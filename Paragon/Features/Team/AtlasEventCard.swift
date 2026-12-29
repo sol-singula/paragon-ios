@@ -154,6 +154,22 @@ struct AtlasEventCard: View {
         return " · ▲▼ against \(vs) up to the same point"
     }
 
+    /// "$2,490 a day · 31% of the $8,000 goal ▲$120 vs yesterday ▼$300 vs last week".
+    private func velocityText(_ v: TeamEvent.Velocity) -> Text {
+        let per = v.perDay.rounded()
+        var t = Text(money(per)).fontWeight(.semibold) + Text(" a day")
+        if let g = v.goal, g > 0, let pct = v.pct {
+            t = t + Text(" · ") + Text("\(Int(pct))%").fontWeight(.semibold) + Text(" of the \(money(g)) goal")
+        }
+        if let d = v.prevDay {
+            t = t + delta(per, d.rounded(), money: true) + Text(" vs yesterday").font(.fig(12)).foregroundColor(Theme.muted)
+        }
+        if let w = v.prevWeek {
+            t = t + delta(per, w.rounded(), money: true) + Text(" vs last week").font(.fig(12)).foregroundColor(Theme.muted)
+        }
+        return t
+    }
+
     /// The tabs this post has: Day and Week always, Month on posts since 2026-12-05.
     private var tabs: [Int] { e.board?.month == nil ? [0, 1] : [0, 1, 2] }
 
@@ -199,6 +215,7 @@ struct AtlasEventCard: View {
             let soldText: Text = Text(money(b.sold)).fontWeight(.semibold) + delta(b.sold, p?.sold, money: true)
             let signedText: Text = Text(" · \(b.signed) signed") + delta(b.signed, p?.signed)
             field("Sold", soldText + signedText)
+            if let v = e.velocity { field("Sale velocity", velocityText(v)) }
             let leads = b.leadsCall + b.leadsWeb
             let prevLeads: Int? = p.map { ($0.leadsCall ?? 0) + ($0.leadsWeb ?? 0) }
             let leadsText: Text = Text("\(leads)") + delta(leads, prevLeads)

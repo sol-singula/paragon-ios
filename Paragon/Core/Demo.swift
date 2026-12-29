@@ -285,7 +285,7 @@ enum Demo {
         let morning = #"{"type":"morning","key":"m","date":"2026-12-28","total":3,"confirmed":1,"unconfirmed":2,"rows":[{"time":"10:30am","type":"Measure","customer":"Rosa Delgado","place":"Mesa","who":"Tyler","state":"no_reply","lead_id":"x"},{"time":"1pm","type":"Appointment","customer":"Ian Fletcher","place":"Lehi","who":"Ryan","state":"never_asked","lead_id":"x"},{"time":"8:30am","type":"Install","customer":"Paul Whitcomb","place":"Provo","who":"Tyler","state":"confirmed","lead_id":"x"}]}"#
         let viewed = #"{"type":"viewed","key":"v","customer":"Paul Whitcomb","place":"Provo, UT","amount":4120,"by":"Megan","lead_id":"x"}"#
         let signed = #"{"type":"signed","key":"s","customer":"Paul Whitcomb","place":"Provo, UT","amount":4120,"by":"Megan","lead_id":"x","pdf":"https://example.com/a.pdf"}"#
-        let evening = #"{"type":"scoreboard","key":"e","board":{"day":\#(board("Monday, Dec 28")),"week":\#(board("Dec 28 to Dec 28")),"month":\#(board("December"))}}"#
+        let evening = #"{"type":"scoreboard","key":"e","board":{"day":\#(board("Monday, Dec 28")),"week":\#(board("Dec 28 to Dec 28")),"month":\#(board("December"))},"velocity":{"per_day":2490,"days":30,"goal":8000,"pct":31,"prev_day":2410,"prev_week":2790}}"#
         return #"{"more":false,"messages":["# + [post(11, 300, morning), post(12, 200, viewed), post(13, 180, signed), post(14, 5, evening)].joined(separator: ",") + "]}"
     }()
 
