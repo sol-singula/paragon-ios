@@ -308,6 +308,8 @@ struct WebForm: Decodable, Hashable {
     let site: String?
     let formName: String?
     let form: Form?
+    /// One of us has texted or called since the card came: a new lead's comet stops.
+    let touched: Bool?
 
     /// "Try 4".
     var label: String { "Try \(`try` ?? 1)" }

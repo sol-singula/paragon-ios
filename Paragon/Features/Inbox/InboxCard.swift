@@ -100,66 +100,55 @@ struct CardFill: View {
     }
 }
 
-/// Which new leads are arriving now: a card plays its comet once, the first time it is seen, and not for what was
-/// already there when the inbox opened (unless its form is under two minutes old).
-@MainActor
-enum Arrivals {
-    static let length: TimeInterval = 2.1
-    private static var since: Date?
-    private static var seen: [String: Date] = [:]
-
-    /// When this card's comet started, or nil for none.
-    static func start(_ id: String, submittedAt: String?) -> Date? {
-        let now = Date()
-        let opened = since ?? now
-        since = opened
-        if seen[id] == nil {
-            let young = Stamp.date(submittedAt).map { now.timeIntervalSince($0) < 120 } ?? false
-            seen[id] = young || now.timeIntervalSince(opened) > 5 ? now : .distantPast
-        }
-        guard let s = seen[id], now.timeIntervalSince(s) < length else { return nil }
-        return s
-    }
-
-    /// The inbox is on screen: what comes from here on is new.
-    static func opened() { if since == nil { since = Date() } }
-}
-
-/// A streak of light that laps the card's border twice and fades while it is still moving forward (owner, 2026-12-28:
-/// the first one "suddenly turned backwards" at the end). Head and tail only ever grow.
+/// A streak of light that circles a new lead's border for its first five minutes, or until one of us texts or calls
+/// (owner, 2026-12-28: "a lot of people somehow don't realize when a new lead comes in"). `since` is when the card came
+/// up, so it is the same five minutes on every screen. One way, one speed, and it fades while still moving. With Reduce
+/// Motion it is a steady bright ring.
 struct CometBorder: View {
-    let id: String
-    let submittedAt: String?
+    let since: Date?
+    let touched: Bool
     var radius: CGFloat = 16
 
+    static let length: TimeInterval = 5 * 60
     @Environment(\.accessibilityReduceMotion) private var still
-    @State private var start: Date?
+    @State private var on = false
+    @State private var born = Date()
 
     var body: some View {
         ZStack {
-            if let s = start, !still {
-                TimelineView(.animation) { ctx in
-                    streak(min(1, max(0, ctx.date.timeIntervalSince(s) / Arrivals.length)))
+            if on {
+                Group {
+                    if still {
+                        RoundedRectangle(cornerRadius: radius - 1.5, style: .continuous).inset(by: 1.5)
+                            .stroke(Color(hex: 0xFFFBE6), lineWidth: 2.5)
+                            .shadow(color: Color(hex: 0xFFB300), radius: 8)
+                    } else {
+                        TimelineView(.animation) { ctx in streak(max(0, ctx.date.timeIntervalSince(born))) }
+                    }
                 }
+                .transition(.opacity)
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear { if start == nil { start = Arrivals.start(id, submittedAt: submittedAt) } }
-        .task(id: start) {
-            guard start != nil else { return }
-            try? await Task.sleep(nanoseconds: UInt64((Arrivals.length + 0.1) * 1_000_000_000))
-            start = nil
+        .task(id: touched) {
+            let left = since.map { Self.length - Date().timeIntervalSince($0) } ?? 0
+            if touched || left <= 0 {
+                withAnimation(.linear(duration: 0.6)) { on = false }
+                return
+            }
+            if !on { born = Date(); on = true }
+            try? await Task.sleep(for: .seconds(left))
+            guard !Task.isCancelled else { return }
+            withAnimation(.linear(duration: 0.6)) { on = false }
         }
     }
 
+    /// It grows out of the corner for half a second, then goes round, a lap every 1.5 s.
     private func streak(_ t: Double) -> some View {
-        // Laps from the top left; the tail's place, then how long the streak is.
-        let tail: Double = t < 0.25 ? 0.34 * t / 0.25 : 0.34 + 1.98 * (t - 0.25) / 0.75
-        let long: Double = t < 0.25 ? 0.01 + 0.25 * t / 0.25 : 0.26
-        let fade: Double = t < 0.76 ? 1 : max(0, 1 - (t - 0.76) / 0.24)
-        let a = tail.truncatingRemainder(dividingBy: 1)
-        let b = a + long
+        let grow = min(1, t / 0.51)
+        let a = (0.34 * grow + max(0, t - 0.51) / 1.5).truncatingRemainder(dividingBy: 1)
+        let b = a + 0.01 + 0.25 * grow
         let style = StrokeStyle(lineWidth: 4, lineCap: .round)
         let shape = RoundedRectangle(cornerRadius: radius - 1.5, style: .continuous).inset(by: 1.5)
         return ZStack {
@@ -168,7 +157,6 @@ struct CometBorder: View {
         }
         .shadow(color: Color(hex: 0xFFF1B8), radius: 3)
         .shadow(color: Color(hex: 0xFFB300), radius: 8)
-        .opacity(fade)
     }
 }
 

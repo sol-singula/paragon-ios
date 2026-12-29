@@ -594,11 +594,10 @@ struct QueueRow: View {
         .background(CardFill(kind: kind, radius: 13, iconSize: 44))
         .overlay {
             if kind == .new, let g = q.goldItem {
-                CometBorder(id: g.id, submittedAt: q.goldForm?.form?.submittedAt, radius: 13).id(g.id)
+                CometBorder(since: [g.createdAt, g.dueAt].compactMap(Stamp.date).max(), touched: q.goldForm?.touched == true, radius: 13).id(g.id)
             }
         }
         .shadow(color: .black.opacity(kind == .text ? 0 : 0.18), radius: 1, y: 1)
-        .onAppear { Arrivals.opened() }
         .accessibilityElement(children: .combine)
     }
 

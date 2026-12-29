@@ -560,6 +560,9 @@ the card). Branch marks are solid gradients (`Branch.mark`). `CometBorder`: a ne
 laps its border twice and fades moving forward, once per card (`Arrivals`), off with Reduce Motion.
 Build 61: short cards close together, 48 pt with 3 pt between and a 32 pt photo, text sizes unchanged (owner, 2026-12-28:
 "i want to be able to see far more cards but text size be consistent"). Never grow a card to fit something new.
+Build 62 too: `CometBorder` circles until one of us texts or calls (`WebForm.touched`), five minutes at most from when the card
+came up (owner, 2026-12-28: "a lot of people somehow don't realize when a new lead comes in"); `Arrivals` is gone. Reduce Motion
+gets a steady bright ring.
 Build 62: a plain conversation has no tint, and Atlas's posts wear the same theme (owner, 2026-12-28: "act like a theme"):
 `PostLine` / `PostKind` in `AtlasEventCard.swift`, one colored line each (Viewed blue, Signed & filed green, Today orange into
 pink, End of day violet with Day / Week / Month in it), a report's numbers on a plain card under it. The 8 am post is drawn now
