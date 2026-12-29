@@ -558,3 +558,5 @@ glows; every later try is one amber; promises and follow-ups say the first name 
 bright green with moving bars. Rows are cards with no separators, side lines or arrows (the `NavigationLink` sits under
 the card). Branch marks are solid gradients (`Branch.mark`). `CometBorder`: a new lead arrives whole, with a streak that
 laps its border twice and fades moving forward, once per card (`Arrivals`), off with Reduce Motion.
+Build 61: short cards close together, 48 pt with 3 pt between and a 32 pt photo, text sizes unchanged (owner, 2026-12-28:
+"i want to be able to see far more cards but text size be consistent"). Never grow a card to fit something new.

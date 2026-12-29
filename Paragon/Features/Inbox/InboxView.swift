@@ -161,7 +161,7 @@ struct InboxView: View {
                     )
                     .contextMenu { rowMenu(q) }
                     .accessibilityAddTraits(.isButton)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                    .listRowInsets(EdgeInsets(top: 1.5, leading: 12, bottom: 1.5, trailing: 12))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
@@ -522,8 +522,8 @@ struct QueueRow: View {
 
     var body: some View {
         let kind = self.kind
-        HStack(spacing: 12) {
-            PersonMark(personId: q.personId, name: q.name, brand: q.firstThread?.brand, size: 38)
+        HStack(spacing: 10) {
+            PersonMark(personId: q.personId, name: q.name, brand: q.firstThread?.brand, size: 32)
                 // Atlas's prospecting conversation (tag 2, owner 2026-11-23): a violet ring on the face,
                 // Atlas's orbit on its corner.
                 .overlay {
@@ -552,7 +552,7 @@ struct QueueRow: View {
                             .accessibilityLabel("Pinned")
                     }
                 }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Renames.shared.shown(q.personId, q.name))
                         .font(.name)
@@ -588,13 +588,13 @@ struct QueueRow: View {
                 secondLine(kind)
             }
         }
-        .padding(.leading, 12).padding(.trailing, 13)
-        .frame(minHeight: 64)
+        .padding(.leading, 10).padding(.trailing, 12)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
-        .background(CardFill(kind: kind))
+        .background(CardFill(kind: kind, radius: 13, iconSize: 44))
         .overlay {
             if kind == .new, let g = q.goldItem {
-                CometBorder(id: g.id, submittedAt: q.goldForm?.form?.submittedAt).id(g.id)
+                CometBorder(id: g.id, submittedAt: q.goldForm?.form?.submittedAt, radius: 13).id(g.id)
             }
         }
         .shadow(color: .black.opacity(kind == .text ? 0 : 0.18), radius: 1, y: 1)
