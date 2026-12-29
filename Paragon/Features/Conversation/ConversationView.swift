@@ -211,7 +211,7 @@ struct ConversationView: View {
             openTwin: { id in Router.shared.inboxPath.append(.person(personId: id, threadId: nil)) },
             onPhone: busyWith,
             typing: { let t = Typing.shared.on(personId); return t.isEmpty ? nil : Typing.label(t.map(\.name)) }(),
-            callArmed: callArmed && busyWith != nil,
+            callArmed: callArmed && !busyWith.isEmpty,
             back: { dismiss() },
             callDisabled: currentThread == nil || calls.active != nil,
             infoDisabled: view == nil,
@@ -287,15 +287,15 @@ struct ConversationView: View {
         calls.place(thread: t, name: v.person.name, brand: th?.brand)
     }
 
-    /// A teammate (not me) on the phone with this person right now.
-    private var busyWith: TeamMember? {
-        guard let m = TeamStore.shared.onCallWith[personId], m.isMe != true else { return nil }
-        return m
+    /// Teammates (when I am not one of them) on the phone with this person right now.
+    private var busyWith: [TeamMember] {
+        let on = TeamStore.shared.allOnCall(with: personId)
+        return on.first?.isMe == true ? [] : on
     }
 
     private func call() {
         guard let t = currentThread, let v = view else { return }
-        if busyWith != nil && !callArmed {
+        if !busyWith.isEmpty && !callArmed {
             callArmed = true
             let at = Date()
             armedAt = at
@@ -327,7 +327,7 @@ struct ConversationHeader: View {
     var twins: [Twin] = []
     var openTwin: ((String) -> Void)? = nil
     /// Someone else on the phone with them (Build 25): "Ryan is on the phone with them · 4:07".
-    var onPhone: TeamMember? = nil
+    var onPhone: [TeamMember] = []
     /// "Ryan is typing": a teammate is writing to them right now.
     var typing: String? = nil
     /// Call was pressed once while they are on the phone: it reads "Call anyway?".
@@ -374,7 +374,7 @@ struct ConversationHeader: View {
 
     private var callA11y: String {
         if callArmed { return "Call anyway? They are on the phone. Press again to call" }
-        if let m = onPhone { return "Call. \(m.name) is on the phone with them" }
+        if !onPhone.isEmpty { return "Call. \(TeamStore.names(onPhone)) \(TeamStore.verb(onPhone)) on the phone with them" }
         return "Call"
     }
 
@@ -398,7 +398,7 @@ struct ConversationHeader: View {
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle).font(.fig(12)).foregroundStyle(Theme.muted).lineLimit(1)
                 }
-                if let onPhone { OnThePhoneLine(member: onPhone) }
+                if !onPhone.isEmpty { OnThePhoneLine(members: onPhone) }
                 if let typing { TypingLine(text: typing) }
                 if !twins.isEmpty { sameAddress }
             }
@@ -407,7 +407,7 @@ struct ConversationHeader: View {
             .accessibilityAddTraits(editName != nil ? .isButton : [])
             .accessibilityHint(editName != nil ? "Tap to change their name" : "")
             Spacer(minLength: 4)
-            PillButton(label: callArmed ? "Call anyway?" : "Call", symbol: onPhone == nil ? nil : "phone.fill", action: call)
+            PillButton(label: callArmed ? "Call anyway?" : "Call", symbol: onPhone.isEmpty ? nil : "phone.fill", action: call)
                 .disabled(callDisabled).opacity(callDisabled ? 0.45 : 1)
                 .accessibilityLabel(callA11y)
             PillButton(label: "", symbol: "info.circle", action: info)

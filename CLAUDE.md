@@ -570,3 +570,5 @@ Build 62: a plain conversation has no tint, and Atlas's posts wear the same them
 `PostLine` / `PostKind` in `AtlasEventCard.swift`, one colored line each (Viewed blue, Signed & filed green, Today orange into
 pink, End of day violet with Day / Week / Month in it), a report's numbers on a plain card under it. The 8 am post is drawn now
 (it used to be its plain words). The swallowtail flags and the accent bar are gone. `-DEMOSCREEN posts` shows one of each.
+Build 62 too: everyone on a call shows on the phone (owner, 2026-12-29): `TeamStore.allOnCall(with:)` and `names()` ("Preston and
+Taylor on the phone") on the row, the header line and Call; Sit in on an added person asks for whose call it is (`listenId`).

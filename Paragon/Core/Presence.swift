@@ -116,6 +116,21 @@ final class TeamStore {
         }
         return out
     }
+    /// Everyone on the phone with this person: me first, then whose call it is, then whoever was added
+    /// (owner, 2026-12-29: "if someone gets added to the call, it needs to show them on the phone too").
+    func allOnCall(with personId: String) -> [TeamMember] {
+        func rank(_ m: TeamMember) -> Int { m.isMe == true ? 0 : m.callAdded == true ? 2 : 1 }
+        return members.filter { $0.onCall == true && $0.callPersonId == personId && !personId.isEmpty }
+            .enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
+    }
+    /// "Preston", "You and Taylor", "Preston, Taylor and Ryan".
+    nonisolated static func names(_ l: [TeamMember]) -> String {
+        let n = l.map { $0.isMe == true ? "You" : ($0.name.split(separator: " ").first.map(String.init) ?? $0.name) }
+        guard n.count > 1, let last = n.last else { return n.first ?? "" }
+        return n.dropLast().joined(separator: ", ") + " and " + last
+    }
+    /// "is" for one teammate, "are" for you or for more than one.
+    nonisolated static func verb(_ l: [TeamMember]) -> String { l.count > 1 || l.first?.isMe == true ? "are" : "is" }
     /// Teammates other than me on a call right now, longest call first.
     var othersOnCall: [TeamMember] {
         members.filter { $0.onCall == true && $0.isMe != true }

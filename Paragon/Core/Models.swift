@@ -572,6 +572,9 @@ struct TeamMember: Decodable, Hashable, Identifiable {
     let callWith: String?
     let callPersonId: String?
     let callStartedAt: String?
+    /// Added to a teammate's call (owner, 2026-12-29); callMemberId is whose call it is (Sit in asks for them).
+    var callAdded: Bool? = nil
+    var callMemberId: String? = nil
     /// Pinged in the last 90 s (paragon_presence_ping), so online even when
     /// Realtime dropped them.
     var online: Bool? = nil
@@ -582,6 +585,8 @@ struct TeamMember: Decodable, Hashable, Identifiable {
     var statusWhy: String? = nil
     var quietEnd: String? = nil
 
+    /// Whose call to sit in on: the one they were added to, else their own.
+    var listenId: String { callAdded == true ? callMemberId ?? id : id }
     /// "Quiet hours until 9am", "Do not disturb", "Away", else nil.
     var statusLabel: String? {
         if status == "away" { return "Away" }

@@ -67,7 +67,7 @@ struct OnThePhoneChip: View {
                         Label(member.callWith.map { "Open the call with \($0)" } ?? "Open the call", systemImage: "tray")
                     }
                 }
-                Button { calls.listen(member: member.id, name: member.name) } label: {
+                Button { calls.listen(member: member.listenId, name: member.name) } label: {
                     Label("Sit in on the call", systemImage: "headphones")
                 }
                 .disabled(calls.active != nil)
@@ -90,13 +90,13 @@ struct OnThePhoneChip: View {
 /// "Ryan is on the phone with them · 4:07", ticking: a conversation's header
 /// line while someone else is on a call with this person.
 struct OnThePhoneLine: View {
-    let member: TeamMember
+    let members: [TeamMember]
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             HStack(spacing: 4) {
                 Image(systemName: "phone.fill").font(.system(size: 9, weight: .bold))
-                Text("\(member.name) is on the phone with them · \(CallSpan.text(since: member.callStartedAt, now: ctx.date))")
+                Text("\(TeamStore.names(members)) \(TeamStore.verb(members)) on the phone with them · \(CallSpan.text(since: members.first?.callStartedAt, now: ctx.date))")
                     .monospacedDigit().lineLimit(1)
             }
             .font(.fig(12, weight: .medium))

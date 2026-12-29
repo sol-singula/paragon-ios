@@ -507,7 +507,8 @@ struct QueueRow: View {
     /// One of my pins on Recent: a small pin on the avatar (design E).
     var pinned = false
 
-    private var onCall: TeamMember? { TeamStore.shared.onCallWith[q.personId] }
+    private var onCallAll: [TeamMember] { TeamStore.shared.allOnCall(with: q.personId) }
+    private var onCall: TeamMember? { onCallAll.first }
     /// A missed call (or a voicemail, which is one) nobody has answered yet.
     private var missedWord: String? {
         guard q.leadItem == nil, q.status == "waiting", !answered, let p = q.preview else { return nil }
@@ -612,7 +613,7 @@ struct QueueRow: View {
         if let m = onCall {
             HStack(spacing: 6) {
                 TalkBars()
-                Text(m.isMe == true ? "You are on the phone" : "\(m.name.split(separator: " ").first.map(String.init) ?? m.name) on the phone")
+                Text("\(TeamStore.names(onCallAll))\(m.isMe == true ? " are" : "") on the phone")
                     .font(.fig(14, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(.white)

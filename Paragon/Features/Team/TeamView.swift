@@ -98,7 +98,7 @@ struct TeamView: View {
                                     Label(m.callWith.map { "Open the call with \($0)" } ?? "Open the call", systemImage: "tray")
                                 }
                             }
-                            Button { calls.listen(member: m.id, name: m.name) } label: {
+                            Button { calls.listen(member: m.listenId, name: m.name) } label: {
                                 Label("Sit in on the call", systemImage: "headphones")
                             }
                             .disabled(calls.active != nil)
