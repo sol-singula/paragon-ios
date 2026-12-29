@@ -11,7 +11,7 @@ enum CardKind {
         case .new, .retry: return "phone.fill"
         case .promise: return "hand.raised.fill"
         case .follow: return "arrow.turn.down.right"
-        case .missed: return "phone.down.fill"
+        case .missed: return "phone.fill.arrow.down.left"
         case .text: return nil
         }
     }
