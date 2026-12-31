@@ -450,6 +450,21 @@ final class InboxModel {
         if let p = try? await API.uiPrefs(), let i = p.inbox { apply(i); cache(i) }
     }
 
+    /// Back to the front: My / All promises is one choice for the account, so a change made on the desktop shows here too
+    /// (owner, 2026-12-31). Never over a pick made here that is still saving.
+    private var promisePicks = 0
+    private var promiseSaving = 0
+    func syncPromises() async {
+        guard prefsRead, promiseSaving == 0 else { return }
+        let n = promisePicks
+        guard let p = try? await API.uiPrefs(), let i = p.inbox, n == promisePicks else { return }
+        let v = i.promises == "all" ? "all" : "mine"
+        guard v != promises else { return }
+        promises = v
+        cache(current)
+        await load()
+    }
+
     /// Urgent / Recent (saved, the desktop's 'waiting' / 'all'), or
     /// Personal (this phone only: the desktop has its own Personal).
     func choose(show s: Show) {
@@ -472,7 +487,13 @@ final class InboxModel {
     func choose(promises p: String) {
         promises = p
         cache(current)
-        save(["promises": p])
+        promisePicks += 1
+        promiseSaving += 1
+        Task {
+            do { try await API.uiPrefsSet(["inbox": ["promises": p]]) }
+            catch { Toast.shared.show("Could not save that choice: \(error.localizedDescription)", error: true) }
+            promiseSaving -= 1
+        }
         Task { await load() }
     }
 

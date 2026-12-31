@@ -49,6 +49,7 @@ struct ParagonApp: App {
                 Task { await TeamStore.shared.load() }
                 // Back to the front: the inbox now (a gold card filed while away).
                 InboxModel.shared.refreshSoon()
+                Task { await InboxModel.shared.syncPromises() }
             }
         }
     }
